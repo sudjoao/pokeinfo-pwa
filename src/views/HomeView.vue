@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n'
 import {
   mdiCheckboxMultipleMarkedOutline,
   mdiClipboardListOutline,
+  mdiDotsVertical,
   mdiFilterRemoveOutline,
   mdiPackageVariantClosed,
   mdiPokeball,
@@ -51,8 +52,11 @@ import AppNotice from '@/components/molecules/AppNotice.vue'
 import BackToTop from '@/components/atoms/BackToTop.vue'
 import TabSkeleton from '@/components/molecules/TabSkeleton.vue'
 import SortMenu from '@/components/molecules/SortMenu.vue'
+import GameSwitcher from '@/components/molecules/GameSwitcher.vue'
 import GamePickerSheet from '@/components/organisms/GamePickerSheet.vue'
 import TypePickerSheet from '@/components/organisms/TypePickerSheet.vue'
+import GenerationPickerSheet from '@/components/organisms/GenerationPickerSheet.vue'
+import GameListBar from '@/components/organisms/GameListBar.vue'
 import VersionPickerSheet from '@/components/organisms/VersionPickerSheet.vue'
 import { useMountOnOpen } from '@/composables/useMountOnOpen'
 import { usePokemonData } from '@/composables/usePokemonData'
@@ -114,7 +118,11 @@ const {
   advancedCount,
   setAdvanced,
   setSort,
-  clearAdvanced,
+  clearMoreFilters,
+  moreFiltersCount,
+  toggleGeneration,
+  clearGenerations,
+  generationCounts,
   items,
   source,
   filtered,
@@ -213,6 +221,10 @@ watch(
     if (next !== view.value) view.value = next
   },
 )
+// Rotas e Líderes não têm busca: digitar nelas leva para a lista de Pokémon, onde ela vale.
+watch(query, (value) => {
+  if (value.trim() && (view.value === 'routes' || view.value === 'leaders')) view.value = 'pokemon'
+})
 const hasRoutesTab = computed(() => !!game.value && ROUTE_GAMES.has(game.value.slug))
 const hasLeadersTab = computed(() => !!game.value && hasLeague(game.value.slug))
 // A aba salva pode não existir neste jogo (ou sem jogo): volta para Pokémon antes de ir à URL.
@@ -245,6 +257,7 @@ watch(
 
 const pickerOpen = ref(false)
 const typesOpen = ref(false)
+const generationsOpen = ref(false)
 const versionsOpen = ref(false)
 const advancedOpen = ref(false)
 const advancedMounted = useMountOnOpen(advancedOpen)
@@ -255,6 +268,17 @@ function openAdvanced(): void {
   advancedOpen.value = true
   pokemonData.load().catch(() => {})
 }
+
+/** Abre "Geração" e já baixa a tabela (a geração de cada Pokémon e as contagens vêm dela). */
+function openGenerations(): void {
+  generationsOpen.value = true
+  pokemonData.load().catch(() => {})
+}
+
+/** Quantos a lista mostra com os filtros (os sheets dizem no botão); nada enquanto carrega. */
+const resultCount = computed(() =>
+  sourceLoading.value || sourceError.value ? undefined : filtered.value.length,
+)
 
 /** Busca ou filtros além do jogo e do filtro de captura (a exportação escolhe o recorte de captura). */
 const narrowed = computed(
@@ -294,20 +318,21 @@ const caughtStore = useCaughtStore()
 const selecting = ref(false)
 const selectedIds = reactive(new Set<number>())
 const selectionBarHeight = ref(0)
-const selectButton = useTemplateRef<{ $el: HTMLElement }>('selectButton')
+/** O "⋯" das ações da lista: ao sair da seleção (a barra some), o foco volta para ele. */
+const moreButton = useTemplateRef<{ $el: HTMLElement }>('moreButton')
 
 function startSelection(): void {
   selecting.value = true
   announce(t('select.started'))
 }
 
-/** Sai do modo; o foco volta ao "Selecionar" (a barra, onde ele estava, some). */
+/** Sai do modo; o foco volta ao "⋯" (a barra, onde ele estava, some). */
 function exitSelection(options: { focus?: boolean; silent?: boolean } = {}): void {
   if (!selecting.value) return
   selecting.value = false
   selectedIds.clear()
   if (!options.silent) announce(t('select.ended'))
-  if (options.focus) nextTick(() => selectButton.value?.$el.focus())
+  if (options.focus) nextTick(() => moreButton.value?.$el.focus())
 }
 
 function toggleSelecting(): void {
@@ -425,8 +450,14 @@ function pokemonLink(id: number): string {
   return new URL(href, window.location.origin).href
 }
 
-/** Altura do cabeçalho: busca (48) + linha de chips (32) + espaçamentos. */
-const HEADER_EXTENSION_HEIGHT = 108
+/**
+ * Nas abas Rotas e Líderes os filtros da lista não valem: a linha de chips sai e o cabeçalho
+ * encolhe (o jogo, o único que importa lá, fica na linha do título).
+ */
+const showListFilters = computed(() => view.value !== 'routes' && view.value !== 'leaders')
+
+/** Altura do cabeçalho: busca (48) + linha de chips (32) + espaçamentos; sem os chips, só a busca. */
+const headerExtensionHeight = computed(() => (showListFilters.value ? 108 : 60))
 
 /** Só "Favoritos" ligado e nenhum favorito: explica onde se favorita, em vez de "tente outra busca". */
 const noFavorites = computed(
@@ -541,30 +572,26 @@ onActivated(() => {
 </script>
 
 <template>
-  <DefaultLayout :extension-height="HEADER_EXTENSION_HEIGHT">
+  <DefaultLayout :extension-height="headerExtensionHeight" collapsible-header>
+    <template #title>
+      <GameSwitcher :label="game?.title ?? null" @click="pickerOpen = true" />
+    </template>
     <template #header>
       <SearchField v-model="query" :recent="recent.searches" @clear-recent="recent.clearSearches" />
       <ListFilters
+        v-if="showListFilters"
         class="mt-2"
         :game="game"
-        :dex="dex"
         :types="typeFilter"
-        :caught-filter="caughtFilter"
-        :caught-count="caughtCount"
-        :missing-count="missingCount"
+        :generations="advanced.generations"
         :versions="versions"
         :availability="availability"
-        :simplified="view === 'routes' || view === 'leaders'"
+        :more-count="moreFiltersCount"
         @open-game="pickerOpen = true"
         @open-types="typesOpen = true"
-        :advanced-count="advancedCount"
-        :mega-filter="megaFilter"
-        :mega-count="megaCount"
-        @toggle-mega="toggleMegaFilter"
+        @open-generations="openGenerations"
         @open-versions="versionsOpen = true"
         @open-advanced="openAdvanced"
-        @select-dex="setDex"
-        @select-caught="setCaughtFilter"
       />
     </template>
 
@@ -594,6 +621,17 @@ onActivated(() => {
     />
 
     <template v-else>
+      <GameListBar
+        v-if="game && dex"
+        class="mb-3"
+        :game="game"
+        :dex="dex"
+        :caught-filter="caughtFilter"
+        :caught-count="caughtCount"
+        :missing-count="missingCount"
+        @select-dex="setDex"
+        @select-caught="setCaughtFilter"
+      />
       <RecentStrip
         v-if="recentItems.length && layout === 'cards' && !selecting"
         :items="recentItems"
@@ -623,27 +661,8 @@ onActivated(() => {
         </v-btn>
       </div>
 
-      <div class="d-flex align-center flex-wrap ga-2 mb-2">
-        <v-btn
-          variant="tonal"
-          :prepend-icon="mdiClipboardListOutline"
-          :disabled="sourceLoading || !!sourceError"
-          aria-haspopup="dialog"
-          @click="openExport"
-        >
-          {{ t('export.action') }}
-        </v-btn>
-        <v-btn
-          ref="selectButton"
-          :variant="selecting ? 'flat' : 'tonal'"
-          :color="selecting ? 'primary' : undefined"
-          :prepend-icon="mdiCheckboxMultipleMarkedOutline"
-          :disabled="!selecting && (sourceLoading || !!sourceError || isEmpty)"
-          :aria-pressed="selecting"
-          @click="toggleSelecting"
-        >
-          {{ t('select.action') }}
-        </v-btn>
+      <!-- Uma linha só: ordenação à esquerda; exibição e o "⋯" (exportar, selecionar) à direita. -->
+      <div class="list-toolbar d-flex align-center ga-2 mb-2">
         <SortMenu
           :sort="advanced.sort"
           :desc="advanced.desc"
@@ -684,6 +703,35 @@ onActivated(() => {
             :aria-label="t('boxes.boxes')"
           />
         </v-btn-toggle>
+        <v-menu location="bottom end">
+          <template #activator="{ props: menuProps }">
+            <v-btn
+              ref="moreButton"
+              v-bind="menuProps"
+              :icon="mdiDotsVertical"
+              variant="text"
+              density="comfortable"
+              :aria-label="t('listActions.more')"
+              :title="t('listActions.more')"
+            />
+          </template>
+          <v-list density="compact" :aria-label="t('listActions.more')">
+            <v-list-item
+              :prepend-icon="mdiCheckboxMultipleMarkedOutline"
+              :title="t('listActions.select')"
+              :active="selecting"
+              :disabled="!selecting && (sourceLoading || !!sourceError || isEmpty)"
+              @click="toggleSelecting"
+            />
+            <v-list-item
+              :prepend-icon="mdiClipboardListOutline"
+              :title="t('listActions.export')"
+              :disabled="sourceLoading || !!sourceError"
+              aria-haspopup="dialog"
+              @click="openExport"
+            />
+          </v-list>
+        </v-menu>
       </div>
 
       <SelectionBar
@@ -798,8 +846,18 @@ onActivated(() => {
     <TypePickerSheet
       v-model="typesOpen"
       :selected="typeFilter"
+      :count="resultCount"
       @toggle="toggleType"
       @clear="clearTypes"
+    />
+
+    <GenerationPickerSheet
+      v-model="generationsOpen"
+      :selected="advanced.generations"
+      :counts="generationCounts"
+      :count="resultCount"
+      @toggle="toggleGeneration"
+      @clear="clearGenerations"
     />
 
     <VersionPickerSheet
@@ -843,9 +901,12 @@ onActivated(() => {
       v-model="advancedOpen"
       :filters="advanced"
       :abilities="pokemonData.table.value?.abilities ?? null"
-      :count="sourceLoading || sourceError ? undefined : filtered.length"
+      :count="resultCount"
+      :mega-filter="megaFilter"
+      :mega-count="megaCount"
       @update="setAdvanced"
-      @clear="clearAdvanced"
+      @clear="clearMoreFilters"
+      @toggle-mega="toggleMegaFilter"
     />
   </DefaultLayout>
 </template>
@@ -897,11 +958,21 @@ onActivated(() => {
   min-height: 100vh;
 }
 
-/* Abas grudadas logo abaixo do cabeçalho (busca e filtros), por cima da lista que rola. */
+/*
+ * Abas grudadas logo abaixo do cabeçalho (busca e filtros), por cima da lista que rola. Sobem junto
+ * quando a linha do título se esconde (`--header-collapse`, ver useCollapsingHeader).
+ */
 .home-tabs {
   position: sticky;
-  top: calc(var(--v-layout-top, 0px) + var(--safe-top));
+  top: calc(var(--v-layout-top, 0px) + var(--safe-top) - var(--header-collapse, 0px));
   z-index: 2;
   background: rgb(var(--v-theme-background));
+  transition: top 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tabs {
+    transition: none;
+  }
 }
 </style>

@@ -1,91 +1,87 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiDna } from '@mdi/js'
-import type { Game, GameDex } from '@/data/games'
-import type { CaughtFilter } from '@/composables/usePokemonList'
+import type { Game } from '@/data/games'
 import type { ExclusiveVersion } from '@/data/exclusives'
 import type { PokemonType } from '@/types/pokemon'
 import GameFilterChip from '@/components/molecules/GameFilterChip.vue'
 import TypeFilterChip from '@/components/molecules/TypeFilterChip.vue'
-import DexChips from '@/components/molecules/DexChips.vue'
-import CaughtFilterChips from '@/components/molecules/CaughtFilterChips.vue'
+import GenerationFilterChip from '@/components/molecules/GenerationFilterChip.vue'
 import VersionFilterChip from '@/components/molecules/VersionFilterChip.vue'
 import AdvancedFilterChip from '@/components/molecules/AdvancedFilterChip.vue'
-import ListToggleChip from '@/components/molecules/ListToggleChip.vue'
 
-/** Linha de chips de filtro da listagem (jogo, tipo, Pokédex do jogo, captura e exclusivos de versão). */
-defineProps<{
+/**
+ * Linha de chips de filtro da listagem: tipo, geração, exclusivos de versão e "Filtros" (o resto).
+ * O jogo fica na linha do título (GameSwitcher) e a Pokédex do jogo e o filtro de captura na
+ * GameListBar, sempre à vista.
+ */
+const props = defineProps<{
   game: Game | null
-  dex: GameDex | null
   types: readonly PokemonType[]
-  caughtFilter: CaughtFilter
-  caughtCount: number
-  missingCount: number
+  generations: readonly number[]
   /** Versões do jogo com exclusivos; vazio esconde a chip de versão. */
   versions: readonly ExclusiveVersion[]
   /** Grupos marcados no filtro de versão ("both" e/ou slugs de versão); vazio = todos. */
   availability: readonly string[]
-  /** Na aba de rotas, só jogo e Pokédex fazem sentido; esconde tipo, captura e exclusivos. */
-  simplified?: boolean
-  /** Quantos filtros avançados estão ativos (chip "Filtros"). */
-  advancedCount: number
-  /** Só as megas na lista. */
-  megaFilter: boolean
-  /** Megas da Pokédex atual; zero esconde a chip (região sem megas). */
-  megaCount: number
+  /** Chip do jogo no começo da linha (telas sem o seletor de jogo na linha do título). */
+  gamePicker?: boolean
+  /** Quantos filtros do sheet "Filtros" estão ativos. */
+  moreCount: number
 }>()
 
 const emit = defineEmits<{
   openGame: []
   openTypes: []
-  selectDex: [slug: string]
-  selectCaught: [filter: CaughtFilter]
+  openGenerations: []
   openVersions: []
   openAdvanced: []
-  toggleMega: []
 }>()
 
 const { t } = useI18n()
+
+/** Há chip escondida à direita: a borda esmaece para avisar que a linha rola. */
+const row = useTemplateRef<HTMLElement>('row')
+const moreRight = ref(false)
+function measure(): void {
+  const el = row.value
+  if (el) moreRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+}
+let observer: ResizeObserver | null = null
+onMounted(() => {
+  measure()
+  observer = new ResizeObserver(measure)
+  if (row.value) {
+    observer.observe(row.value)
+    for (const child of row.value.children) observer.observe(child)
+  }
+})
+onBeforeUnmount(() => observer?.disconnect())
+// Chips mudam de largura (rótulo do jogo, tipos escolhidos) ou aparecem (versão).
+watch(
+  () => [props.game, props.types, props.generations, props.versions, props.gamePicker],
+  () => nextTick(measure),
+)
 </script>
 
 <template>
   <div
+    ref="row"
     class="list-filters d-flex align-center ga-2"
+    :class="{ 'list-filters--more': moreRight }"
     role="group"
     :aria-label="t('home.gameFilterLabel')"
+    @scroll.passive="measure"
   >
-    <GameFilterChip :label="game?.title ?? null" @click="emit('openGame')" />
-    <template v-if="!simplified">
-      <VersionFilterChip
-        v-if="game && versions.length"
-        :versions="versions"
-        :selected="availability"
-        @click="emit('openVersions')"
-      />
-      <TypeFilterChip :types="types" @click="emit('openTypes')" />
-      <AdvancedFilterChip :count="advancedCount" @click="emit('openAdvanced')" />
-      <ListToggleChip
-        v-if="megaFilter || megaCount > 0"
-        :label="t('home.megaFilter')"
-        :icon="mdiDna"
-        :active="megaFilter"
-        :count="megaCount || undefined"
-        @click="emit('toggleMega')"
-      />
-    </template>
-    <template v-if="game && dex && game.dexes.length > 1">
-      <v-divider vertical class="list-filters__divider" />
-      <DexChips :dexes="game.dexes" :selected="dex.slug" @select="emit('selectDex', $event)" />
-    </template>
-    <template v-if="game && !simplified">
-      <v-divider vertical class="list-filters__divider" />
-      <CaughtFilterChips
-        :selected="caughtFilter"
-        :caught-count="caughtCount"
-        :missing-count="missingCount"
-        @select="emit('selectCaught', $event)"
-      />
-    </template>
+    <GameFilterChip v-if="gamePicker" :label="game?.title ?? null" @click="emit('openGame')" />
+    <TypeFilterChip :types="types" @click="emit('openTypes')" />
+    <GenerationFilterChip :generations="generations" @click="emit('openGenerations')" />
+    <VersionFilterChip
+      v-if="game && versions.length"
+      :versions="versions"
+      :selected="availability"
+      @click="emit('openVersions')"
+    />
+    <AdvancedFilterChip :count="moreCount" @click="emit('openAdvanced')" />
   </div>
 </template>
 
@@ -103,9 +99,18 @@ const { t } = useI18n()
   margin-block: 2px -6px;
 }
 
-/* Chips de 32 px: a área de toque cresce para 44 px na vertical, sem mudar o visual. */
+/* Ainda sobra chip à direita (jogo com nome longo + versão): a borda esmaecida avisa. */
+.list-filters--more {
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+
+/*
+ * Chips de 32 px: a área de toque cresce para 44 px na vertical, sem mudar o visual. O recuo lateral
+ * um pouco menor que o padrão (12 px) faz as quatro chips de um jogo com versões caberem em 390 px.
+ */
 .list-filters :deep(.v-chip) {
   overflow: visible;
+  padding-inline: 10px;
 }
 
 .list-filters :deep(.v-chip)::before {
@@ -116,11 +121,5 @@ const { t } = useI18n()
 
 .list-filters::-webkit-scrollbar {
   display: none;
-}
-
-.list-filters__divider {
-  height: 24px;
-  align-self: center;
-  opacity: 0.4;
 }
 </style>

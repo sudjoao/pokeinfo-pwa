@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { mdiChevronDown, mdiTune } from '@mdi/js'
 
-/** Chip "Filtros" (ordenação, geração, categoria, fraqueza, habilidade, favoritos). */
+/** Chip "Filtros" (favoritos, megas, categoria, fraqueza, habilidade, total de stats). */
 defineProps<{ count: number }>()
 
 const emit = defineEmits<{ click: [] }>()

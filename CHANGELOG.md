@@ -7,6 +7,28 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- Pokédex: o jogo escolhido aparece no topo, no lugar do nome do app, e é ali que se troca de
+  jogo. A linha de chips fica com Tipo, Geração, Versão e Filtros, e cabe inteira no celular (antes
+  dois terços dela ficavam escondidos à direita).
+- Pokédex: a Pokédex do jogo (Paldea, Kitakami, Blueberry…) e o filtro Todos / Capturados / Faltam
+  saíram do cabeçalho e ficam numa linha própria logo abaixo das abas, sempre à vista.
+- Pokédex: Geração virou chip própria, com o nome da região e quantos Pokémon de cada geração há na
+  lista (antes eram só os números 1 a 9 dentro de "Filtros"). "Megas" passou para dentro de
+  "Filtros", e a ordenação ficou só no botão da barra da lista.
+- Pokédex: Exportar e Selecionar foram para o menu "⋯" da barra da lista: a ordenação, a arte
+  shiny e Cards/Caixas cabem numa linha só, e os Pokémon aparecem mais cedo na tela.
+- Celular: ao rolar a lista para baixo, a linha do título se esconde (a busca, os filtros e as abas
+  continuam), e volta ao rolar para cima.
+- Abas Rotas e Líderes: sem a linha de chips, que não vale para elas; digitar na busca leva para a
+  aba Pokémon.
+
+### Corrigido
+
+- Filtro de tipo: o texto de ajuda aparecia cortado. O botão de fechar agora mostra quantos Pokémon
+  sobram ("Mostrar 42"), como no de filtros.
+
 ## [1.18.2] - 2026-12-04
 
 ### Corrigido

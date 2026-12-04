@@ -7,6 +7,8 @@ import { useOverlayFocusReturn } from '@/composables/useOverlayFocusReturn'
 
 defineProps<{
   selected: readonly PokemonType[]
+  /** Quantos passam por todos os filtros (o botão de fechar mostra o número). */
+  count?: number
 }>()
 
 const emit = defineEmits<{
@@ -24,7 +26,8 @@ const { t } = useI18n()
   <v-bottom-sheet v-model="open" inset :aria-label="t('typeFilter.title')">
     <v-card class="type-picker" rounded="t-xl">
       <v-card-title class="text-title-large pt-4">{{ t('typeFilter.title') }}</v-card-title>
-      <v-card-subtitle>{{ t('typeFilter.hint') }}</v-card-subtitle>
+      <!-- Fora do v-card-subtitle: ele corta numa linha só ("…só aparecem Pokémon q…"). -->
+      <p class="type-picker__hint text-body-medium opacity-70 mb-0">{{ t('typeFilter.hint') }}</p>
       <v-card-text class="d-flex flex-wrap ga-2" role="group" :aria-label="t('typeFilter.label')">
         <TypeToggle
           v-for="type in BATTLE_TYPES"
@@ -40,7 +43,7 @@ const { t } = useI18n()
         </v-btn>
         <v-spacer />
         <v-btn color="primary" variant="flat" @click="open = false">
-          {{ t('common.done') }}
+          {{ count === undefined ? t('common.done') : t('filters.show', count) }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -48,6 +51,10 @@ const { t } = useI18n()
 </template>
 
 <style scoped>
+.type-picker__hint {
+  padding: 0 24px;
+}
+
 .type-picker__actions {
   padding-bottom: calc(8px + var(--safe-bottom));
 }

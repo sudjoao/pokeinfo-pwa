@@ -77,7 +77,6 @@
     "leadersTab": "Líderes",
     "resultsCount": "Ningún Pokémon encontrado | 1 Pokémon encontrado | {n} Pokémon encontrados",
     "clearFilters": "Quitar filtros",
-    "megaFilter": "Megas",
     "shinyToggle": "Arte variocolor",
     "noFavoritesTitle": "Aún no hay favoritos",
     "noFavoritesMessage": "Toca el corazón arriba en la página de un Pokémon para guardarlo aquí."
@@ -645,9 +644,7 @@
   "filters": {
     "chip": "Filtros",
     "chipActive": "Filtros ({n})",
-    "title": "Filtros y orden",
     "sortBy": "Ordenar por",
-    "direction": "Dirección",
     "asc": "Ascendente",
     "desc": "Descendente",
     "favorites": "Solo favoritos",
@@ -1324,5 +1321,43 @@
     "selectBoxLong": "Seleccionar la caja {n}",
     "deselectBoxLong": "Quitar la caja {n}",
     "hint": "Toca para seleccionar. Para varios seguidos, mantén pulsado un momento y arrastra (en el ordenador, haz clic y arrastra o usa Mayús+clic)."
+  },
+  "generationFilter": {
+    "chip": "Generación",
+    "chipOne": "Gen. {n} · {region}",
+    "chipMany": "Generaciones {list}",
+    "title": "Filtrar por generación",
+    "hint": "Pokémon que debutaron en esa generación (las formas regionales y las megas cuentan en la generación en que aparecieron). Puedes marcar más de una.",
+    "label": "Filtro por generación",
+    "option": "{n} · {region}",
+    "regions": {
+      "1": "Kanto",
+      "2": "Johto",
+      "3": "Hoenn",
+      "4": "Sinnoh",
+      "5": "Teselia",
+      "6": "Kalos",
+      "7": "Alola",
+      "8": "Galar",
+      "9": "Paldea"
+    },
+    "count": "ninguno | 1 Pokémon | {n} Pokémon"
+  },
+  "gameBar": {
+    "dex": "Pokédex del juego",
+    "caught": "Filtro de captura",
+    "all": "Todos"
+  },
+  "listActions": {
+    "more": "Más acciones de la lista",
+    "select": "Seleccionar varios",
+    "export": "Exportar lista"
+  },
+  "filtersSheet": {
+    "title": "Más filtros",
+    "megaOnly": "Solo megaevoluciones ({n})"
+  },
+  "gameSwitcher": {
+    "label": "Juego: {game} (cambiar)"
   }
 }

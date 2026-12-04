@@ -5,7 +5,11 @@ import { AUTHOR, AUTHOR_URL, POKEAPI_URL } from '@/data/credits'
 import AppHeader from '@/components/organisms/AppHeader.vue'
 import { usePageFocus } from '@/composables/usePageFocus'
 
-defineProps<{ extensionHeight?: number }>()
+defineProps<{
+  extensionHeight?: number
+  /** No celular, a linha do título some ao rolar para baixo (ver AppHeader). */
+  collapsibleHeader?: boolean
+}>()
 
 const { t } = useI18n()
 
@@ -18,7 +22,14 @@ usePageFocus(useTemplateRef<HTMLElement>('root'))
     App.vue consiga animar: um componente com múltiplas raízes (Fragment) não é animável.
   -->
   <div ref="root" class="default-layout-root">
-    <AppHeader title="PokeInfo" :extension-height="extensionHeight">
+    <AppHeader
+      title="PokeInfo"
+      :extension-height="extensionHeight"
+      :collapsible="collapsibleHeader"
+    >
+      <template v-if="$slots.title" #title>
+        <slot name="title" />
+      </template>
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>

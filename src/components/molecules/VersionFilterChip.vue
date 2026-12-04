@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { mdiChevronDown, mdiStarFourPoints } from '@mdi/js'
+import { mdiChevronDown } from '@mdi/js'
 import { useI18n } from 'vue-i18n'
 import { BOTH_VERSIONS } from '@/composables/usePokemonList'
 import type { ExclusiveVersion } from '@/data/exclusives'
@@ -35,7 +35,6 @@ const label = computed(() => {
   <v-chip
     :variant="active ? 'flat' : 'tonal'"
     size="default"
-    :prepend-icon="mdiStarFourPoints"
     :append-icon="mdiChevronDown"
     class="version-filter-chip flex-shrink-0"
     :class="{ 'version-filter-chip--active': active }"

@@ -217,6 +217,14 @@ export function usePokemonList() {
     megaOnly.value = !megaFilter.value
   }
 
+  /** Quantos filtros do sheet "Filtros" estão ativos (a geração tem chip própria; as megas, não). */
+  const moreFiltersCount = computed(
+    () =>
+      advancedCount.value -
+      Number(advanced.value.generations.length > 0) +
+      Number(megaFilter.value),
+  )
+
   const source = computed<ListSource[]>(() =>
     megaFilter.value ? megaEntries.value : baseSource.value,
   )
@@ -225,8 +233,24 @@ export function usePokemonList() {
     advanced.value = value
   }
 
-  function clearAdvanced(): void {
-    advanced.value = { ...EMPTY_ADVANCED }
+  /** "Limpar" do sheet "Filtros": só o que ele mostra (a geração e a ordenação têm controle próprio). */
+  function clearMoreFilters(): void {
+    megaOnly.value = false
+    const { sort, desc, generations } = advanced.value
+    advanced.value = { ...EMPTY_ADVANCED, sort, desc, generations }
+  }
+
+  /** Liga/desliga uma geração de estreia (várias valem juntas: "1 ou 4"). */
+  function toggleGeneration(generation: number): void {
+    const current = advanced.value.generations
+    const generations = current.includes(generation)
+      ? current.filter((item) => item !== generation)
+      : [...current, generation].sort((a, b) => a - b)
+    advanced.value = { ...advanced.value, generations }
+  }
+
+  function clearGenerations(): void {
+    advanced.value = { ...advanced.value, generations: [] }
   }
 
   /** Lê os parâmetros próprios da URL, como na abertura: um link com outro jogo ou busca manda. */
@@ -449,6 +473,21 @@ export function usePokemonList() {
     for (const entry of source.value) {
       const key = availabilityOf(gameKey, speciesOf(entry))
       counts[key] = (counts[key] ?? 0) + 1
+    }
+    return counts
+  })
+
+  /**
+   * Quantos Pokémon da fonte atual estrearam em cada geração (o sheet de geração mostra); null
+   * enquanto a tabela de dados não chegou.
+   */
+  const generationCounts = computed<Record<number, number> | null>(() => {
+    const rows = pokemonData.table.value?.rows
+    if (!rows) return null
+    const counts: Record<number, number> = {}
+    for (const entry of source.value) {
+      const generation = rows[entry.id]?.[8]
+      if (generation) counts[generation] = (counts[generation] ?? 0) + 1
     }
     return counts
   })
@@ -699,7 +738,11 @@ export function usePokemonList() {
     advancedCount,
     setAdvanced,
     setSort,
-    clearAdvanced,
+    clearMoreFilters,
+    moreFiltersCount,
+    toggleGeneration,
+    clearGenerations,
+    generationCounts,
     source,
     filtered,
     exportSource,

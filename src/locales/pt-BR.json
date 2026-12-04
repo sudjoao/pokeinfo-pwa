@@ -77,7 +77,6 @@
     "leadersTab": "Líderes",
     "resultsCount": "Nenhum Pokémon encontrado | 1 Pokémon encontrado | {n} Pokémon encontrados",
     "clearFilters": "Limpar filtros",
-    "megaFilter": "Megas",
     "shinyToggle": "Arte shiny",
     "noFavoritesTitle": "Nenhum favorito ainda",
     "noFavoritesMessage": "Toque no coração no topo da página de um Pokémon para guardá-lo aqui."
@@ -645,9 +644,7 @@
   "filters": {
     "chip": "Filtros",
     "chipActive": "Filtros ({n})",
-    "title": "Filtros e ordenação",
     "sortBy": "Ordenar por",
-    "direction": "Direção",
     "asc": "Crescente",
     "desc": "Decrescente",
     "favorites": "Só favoritos",
@@ -1324,5 +1321,43 @@
     "selectBoxLong": "Selecionar a caixa {n}",
     "deselectBoxLong": "Desmarcar a caixa {n}",
     "hint": "Toque para selecionar. Para vários seguidos, segure um instante e arraste (no computador, clique e arraste ou use Shift+clique)."
+  },
+  "generationFilter": {
+    "chip": "Geração",
+    "chipOne": "Gen {n} · {region}",
+    "chipMany": "Gerações {list}",
+    "title": "Filtrar por geração",
+    "hint": "Pokémon que estrearam na geração (as formas regionais e as megas contam na geração em que apareceram). Dá para marcar mais de uma.",
+    "label": "Filtro por geração",
+    "option": "{n} · {region}",
+    "regions": {
+      "1": "Kanto",
+      "2": "Johto",
+      "3": "Hoenn",
+      "4": "Sinnoh",
+      "5": "Unova",
+      "6": "Kalos",
+      "7": "Alola",
+      "8": "Galar",
+      "9": "Paldea"
+    },
+    "count": "nenhum | 1 Pokémon | {n} Pokémon"
+  },
+  "gameBar": {
+    "dex": "Pokédex do jogo",
+    "caught": "Filtro de captura",
+    "all": "Todos"
+  },
+  "listActions": {
+    "more": "Mais ações da lista",
+    "select": "Selecionar vários",
+    "export": "Exportar lista"
+  },
+  "filtersSheet": {
+    "title": "Mais filtros",
+    "megaOnly": "Só megaevoluções ({n})"
+  },
+  "gameSwitcher": {
+    "label": "Jogo: {game} (trocar)"
   }
 }

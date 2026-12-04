@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { mdiChevronDown, mdiFilterVariant } from '@mdi/js'
+import { mdiChevronDown } from '@mdi/js'
 import { useI18n } from 'vue-i18n'
 import type { PokemonType } from '@/types/pokemon'
 import { TYPE_COLORS } from '@/utils/pokemon'
@@ -24,7 +24,6 @@ const label = computed(() =>
   <v-chip
     :variant="active ? 'flat' : 'tonal'"
     size="default"
-    :prepend-icon="active ? undefined : mdiFilterVariant"
     :append-icon="mdiChevronDown"
     class="type-filter-chip flex-shrink-0"
     :class="{ 'type-filter-chip--active': active }"

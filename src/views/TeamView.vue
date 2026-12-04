@@ -19,6 +19,8 @@ import ListFilters from '@/components/organisms/ListFilters.vue'
 import PokemonGrid from '@/components/organisms/PokemonGrid.vue'
 import GamePickerSheet from '@/components/organisms/GamePickerSheet.vue'
 import TypePickerSheet from '@/components/organisms/TypePickerSheet.vue'
+import GenerationPickerSheet from '@/components/organisms/GenerationPickerSheet.vue'
+import GameListBar from '@/components/organisms/GameListBar.vue'
 import VersionPickerSheet from '@/components/organisms/VersionPickerSheet.vue'
 import AdvancedFilterSheet from '@/components/organisms/AdvancedFilterSheet.vue'
 import { usePokemonData } from '@/composables/usePokemonData'
@@ -57,9 +59,12 @@ const {
   missingCount,
   toggleCaught,
   advanced,
-  advancedCount,
   setAdvanced,
-  clearAdvanced,
+  clearMoreFilters,
+  moreFiltersCount,
+  toggleGeneration,
+  clearGenerations,
+  generationCounts,
   items,
   filtered,
   listKey,
@@ -82,6 +87,16 @@ const { mdAndUp } = useDisplay()
 
 const pickerOpen = ref(false)
 const typesOpen = ref(false)
+const generationsOpen = ref(false)
+
+function openGenerations(): void {
+  generationsOpen.value = true
+  pokemonData.load().catch(() => {})
+}
+
+const resultCount = computed(() =>
+  sourceLoading.value || sourceError.value ? undefined : filtered.value.length,
+)
 const versionsOpen = ref(false)
 const advancedOpen = ref(false)
 const pokemonData = usePokemonData()
@@ -146,29 +161,34 @@ function goBack(): void {
       <SearchField v-model="query" />
       <ListFilters
         class="mt-2"
+        game-picker
         :game="game"
-        :dex="dex"
         :types="typeFilter"
-        :caught-filter="caughtFilter"
-        :caught-count="caughtCount"
-        :missing-count="missingCount"
+        :generations="advanced.generations"
         :versions="versions"
         :availability="availability"
+        :more-count="moreFiltersCount"
         @open-game="pickerOpen = true"
         @open-types="typesOpen = true"
-        :advanced-count="advancedCount"
-        :mega-filter="megaFilter"
-        :mega-count="megaCount"
-        @toggle-mega="toggleMegaFilter"
+        @open-generations="openGenerations"
         @open-versions="versionsOpen = true"
         @open-advanced="openAdvanced"
-        @select-dex="setDex"
-        @select-caught="setCaughtFilter"
       />
     </template>
 
     <v-row class="team-view" :class="{ 'team-view--tray': !mdAndUp }">
       <v-col cols="12" md="8">
+        <GameListBar
+          v-if="game && dex"
+          class="mb-3"
+          :game="game"
+          :dex="dex"
+          :caught-filter="caughtFilter"
+          :caught-count="caughtCount"
+          :missing-count="missingCount"
+          @select-dex="setDex"
+          @select-caught="setCaughtFilter"
+        />
         <div class="d-flex align-center ga-2 mb-3">
           <p class="text-body-small opacity-70 mb-0 flex-grow-1">{{ t('team.pickHint') }}</p>
           <v-btn
@@ -292,8 +312,18 @@ function goBack(): void {
     <TypePickerSheet
       v-model="typesOpen"
       :selected="typeFilter"
+      :count="resultCount"
       @toggle="toggleType"
       @clear="clearTypes"
+    />
+
+    <GenerationPickerSheet
+      v-model="generationsOpen"
+      :selected="advanced.generations"
+      :counts="generationCounts"
+      :count="resultCount"
+      @toggle="toggleGeneration"
+      @clear="clearGenerations"
     />
 
     <VersionPickerSheet
@@ -311,8 +341,12 @@ function goBack(): void {
       v-model="advancedOpen"
       :filters="advanced"
       :abilities="pokemonData.table.value?.abilities ?? null"
+      :count="resultCount"
+      :mega-filter="megaFilter"
+      :mega-count="megaCount"
       @update="setAdvanced"
-      @clear="clearAdvanced"
+      @clear="clearMoreFilters"
+      @toggle-mega="toggleMegaFilter"
     />
 
     <TeamOverlays :actions="actions" />

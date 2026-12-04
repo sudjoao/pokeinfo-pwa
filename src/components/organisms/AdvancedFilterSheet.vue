@@ -2,15 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BATTLE_TYPES } from '@/data/typeChart'
-import {
-  CATEGORIES,
-  GENERATIONS,
-  SORT_KEYS,
-  type AdvancedFilters,
-  type SortKey,
-} from '@/utils/advancedFilters'
+import { CATEGORIES, type AdvancedFilters } from '@/utils/advancedFilters'
 import { formatPokemonName } from '@/utils/pokemon'
-import { STAT_NAMES } from '@/types/pokemon'
 import { useOverlayFocusReturn } from '@/composables/useOverlayFocusReturn'
 
 const props = defineProps<{
@@ -19,25 +12,22 @@ const props = defineProps<{
   abilities: readonly (readonly [string, string])[] | null
   /** Quantos Pokémon passam pelos filtros atuais (o botão de fechar mostra o número). */
   count?: number
+  /** Só as megas na lista. */
+  megaFilter: boolean
+  /** Megas da Pokédex atual; zero esconde a opção (região sem megas). */
+  megaCount: number
 }>()
 
 const open = defineModel<boolean>({ required: true })
 useOverlayFocusReturn(open)
 
-const emit = defineEmits<{ update: [filters: AdvancedFilters]; clear: [] }>()
+const emit = defineEmits<{ update: [filters: AdvancedFilters]; clear: []; toggleMega: [] }>()
 
 const { t, locale } = useI18n()
 
 function set<K extends keyof AdvancedFilters>(key: K, value: AdvancedFilters[K]): void {
   emit('update', { ...props.filters, [key]: value })
 }
-
-function sortLabel(key: SortKey): string {
-  if ((STAT_NAMES as readonly string[]).includes(key)) return t(`stat.${key}`)
-  return t(`filters.sort.${key}`)
-}
-
-const sortItems = computed(() => SORT_KEYS.map((key) => ({ value: key, title: sortLabel(key) })))
 
 const typeItems = computed(() =>
   BATTLE_TYPES.map((type) => ({ value: type, title: t(`type.${type}`) })),
@@ -66,46 +56,12 @@ function applyMinTotal(value: number): void {
   if ((value > 0 ? value : null) !== props.filters.minTotal)
     set('minTotal', value > 0 ? value : null)
 }
-
-/** Ao escolher um stat/total, o padrão útil é do maior para o menor. */
-function setSort(key: SortKey): void {
-  emit('update', { ...props.filters, sort: key, desc: key !== 'number' && key !== 'name' })
-}
 </script>
 
 <template>
-  <v-bottom-sheet v-model="open" scrollable inset :aria-label="t('filters.title')">
-    <v-card rounded="t-xl" :title="t('filters.title')">
+  <v-bottom-sheet v-model="open" scrollable inset :aria-label="t('filtersSheet.title')">
+    <v-card rounded="t-xl" :title="t('filtersSheet.title')">
       <v-card-text class="advanced-sheet__body d-flex flex-column ga-4">
-        <div class="d-flex flex-wrap align-center ga-2">
-          <v-select
-            :model-value="filters.sort"
-            :items="sortItems"
-            :label="t('filters.sortBy')"
-            density="compact"
-            variant="outlined"
-            hide-details
-            class="advanced-sheet__sort"
-            @update:model-value="setSort"
-          />
-          <v-btn-toggle
-            :model-value="filters.desc ? 'desc' : 'asc'"
-            mandatory
-            density="compact"
-            variant="outlined"
-            divided
-            :aria-label="t('filters.direction')"
-            @update:model-value="set('desc', $event === 'desc')"
-          >
-            <v-btn value="asc" size="small" :aria-pressed="!filters.desc">{{
-              t('filters.asc')
-            }}</v-btn>
-            <v-btn value="desc" size="small" :aria-pressed="filters.desc">{{
-              t('filters.desc')
-            }}</v-btn>
-          </v-btn-toggle>
-        </div>
-
         <v-switch
           :model-value="filters.favorites"
           :label="t('filters.favorites')"
@@ -115,33 +71,15 @@ function setSort(key: SortKey): void {
           @update:model-value="set('favorites', Boolean($event))"
         />
 
-        <fieldset class="advanced-sheet__group">
-          <legend class="text-label-large mb-1">{{ t('filters.generation') }}</legend>
-          <v-chip-group
-            :model-value="filters.generations"
-            multiple
-            column
-            selected-class="text-primary-safe"
-            @update:model-value="
-              set(
-                'generations',
-                [...($event as number[])].sort((a, b) => a - b),
-              )
-            "
-          >
-            <v-chip
-              v-for="gen in GENERATIONS"
-              :key="gen"
-              :value="gen"
-              filter
-              variant="outlined"
-              role="button"
-              :aria-pressed="filters.generations.includes(gen)"
-            >
-              {{ gen }}
-            </v-chip>
-          </v-chip-group>
-        </fieldset>
+        <v-switch
+          v-if="megaFilter || megaCount > 0"
+          :model-value="megaFilter"
+          :label="t('filtersSheet.megaOnly', { n: megaCount })"
+          color="primary"
+          density="compact"
+          hide-details
+          @update:model-value="emit('toggleMega')"
+        />
 
         <fieldset class="advanced-sheet__group">
           <legend class="text-label-large mb-1">{{ t('filters.category') }}</legend>
@@ -225,11 +163,6 @@ function setSort(key: SortKey): void {
   max-height: 75dvh;
   /* Espaço para o rótulo flutuante do primeiro campo, que o contêiner rolável cortaria. */
   padding-top: 12px !important;
-}
-
-.advanced-sheet__sort {
-  min-width: 200px;
-  flex: 1 1 200px;
 }
 
 .advanced-sheet__group {
