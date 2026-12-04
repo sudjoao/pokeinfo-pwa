@@ -7,6 +7,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Corrigido
+
+- Filtro de geração: as formas contam na geração em que estrearam, não na da espécie. Wooper e
+  Tauros de Paldea aparecem na 9ª (antes ficavam na 2ª e na 1ª e sumiam ao filtrar a 9ª em
+  Scarlet / Violet), as formas de Alola na 7ª, as de Galar e Hisui na 8ª, as megas na 6ª (as de
+  Legends: Z-A na 9ª) e as Gigantamax na 8ª. Filtrar a 1ª geração na Nacional mostra só os 151.
+
 ## [1.18.1] - 2026-11-26
 
 ### Corrigido

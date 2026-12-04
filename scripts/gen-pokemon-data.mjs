@@ -6,13 +6,14 @@
  * montar dados que custariam centenas de requisições REST:
  *   - pokemon.ts:   stats base, altura, peso, geração, lendário/mítico/bebê e habilidades de cada
  *                   Pokémon/forma (filtros, ordenação e comparação sem baixar /pokemon/{id}).
+ *                   A geração das formas é a da estreia da forma, pelo REST (/pokemon-form).
  *   - moves.ts:     tipo, categoria, poder, precisão e PP de cada golpe, com os valores antigos
  *                   por grupo de versões (ex.: Karate Chop era Normal na 1ª geração).
  *   - forms.ts:     espécie de cada forma alternativa (id > 10000), para a marcação de captura.
  *   - typesPast.ts: exceções da tabela de tipos em gerações antigas e tipos antigos de Pokémon
  *                   (ex.: Clefairy era Normal até a 5ª geração).
  *
- * Uso: node scripts/gen-pokemon-data.mjs  (Node 22+, sem dependências)
+ * Uso: node scripts/gen-pokemon-data.mjs  (Node 22+, sem dependências, ~1 min pelas formas)
  * Rodar de novo quando a PokéAPI ganhar um jogo/geração nova.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -22,6 +23,7 @@ const ENDPOINT = 'https://beta.pokeapi.co/graphql/v1beta'
 const REST = 'https://pokeapi.co/api/v2'
 const OUT_DIR = fileURLToPath(new URL('../src/data/generated/', import.meta.url))
 const SPANISH = 7
+const PARALLEL = 8
 
 /** Mesma ordem de POKEMON_TYPES (src/types/pokemon.ts): o índice é o que vai nos arquivos. */
 const POKEMON_TYPES = [
@@ -81,6 +83,32 @@ async function missingPokemonFromRest(knownIds) {
       },
     })
   }
+  return result
+}
+
+/**
+ * Geração em que cada forma alternativa estreou, pelo grupo de versões do `/pokemon-form`
+ * (wooper-paldea é da 9ª, não da 2ª do Wooper; as megas são da 6ª ou da 9ª). É o que o filtro de
+ * geração usa. Sempre pelo REST: o GraphQL beta não tem as formas mais novas.
+ */
+async function formDebutGenerations(ids, generationOfGroup) {
+  const result = new Map()
+  const queue = [...ids]
+  await Promise.all(
+    Array.from({ length: PARALLEL }, async () => {
+      for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+        const p = await rest(`pokemon/${id}`)
+        const generations = []
+        for (const { url } of p.forms) {
+          const form = await rest(`pokemon-form/${idOf(url)}`)
+          const generation = generationOfGroup.get(form.version_group.name)
+          if (!generation) throw new Error(`Grupo de versões desconhecido: ${form.version_group.name} (${form.name})`)
+          generations.push(generation)
+        }
+        if (generations.length) result.set(id, Math.min(...generations))
+      }
+    }),
+  )
   return result
 }
 
@@ -158,6 +186,11 @@ async function main() {
     }
     return abilityIds.get(name)
   }
+  const formGenerations = await formDebutGenerations(
+    pokemon.filter((p) => p.id !== p.pokemon_species_id).map((p) => p.id),
+    new Map(versionGroups.map((vg) => [vg.name, vg.generation_id])),
+  )
+  console.log(`  ${formGenerations.size} formas com a geração de estreia`)
   // Ordena as habilidades por nome para o índice ser estável entre execuções.
   for (const name of [...new Set(pokemon.flatMap((p) => p.pokemon_v2_pokemonabilities.map((a) => a.pokemon_v2_ability.name)))].sort()) {
     abilityIndex(name)
@@ -169,15 +202,17 @@ async function main() {
     const flags = (species.is_legendary ? 1 : 0) | (species.is_mythical ? 2 : 0) | (species.is_baby ? 4 : 0)
     const regular = p.pokemon_v2_pokemonabilities.filter((a) => !a.is_hidden).map((a) => abilityIndex(a.pokemon_v2_ability.name))
     const hidden = p.pokemon_v2_pokemonabilities.find((a) => a.is_hidden)
-    return `${p.id}:[${stats.join(',')},${p.height},${p.weight},${species.generation_id},${flags},[${regular.join(',')}],${hidden ? abilityIndex(hidden.pokemon_v2_ability.name) : -1}]`
+    const generation = formGenerations.get(p.id) ?? species.generation_id
+    return `${p.id}:[${stats.join(',')},${p.height},${p.weight},${generation},${flags},[${regular.join(',')}],${hidden ? abilityIndex(hidden.pokemon_v2_ability.name) : -1}]`
   })
 
   await mkdir(OUT_DIR, { recursive: true })
   await writeFile(
     `${OUT_DIR}pokemon.ts`,
-    `${header('pokemon, pokemonstats, pokemonabilities, pokemonspecies')}
+    `${header('pokemon, pokemonstats, pokemonabilities, pokemonspecies, pokemon-form')}
 /**
  * [hp, atk, def, spa, spd, spe, altura (dm), peso (hg), geração, flags, habilidades, oculta]
+ * geração: a da espécie; nas formas (id > 10000), a do jogo em que a forma estreou (wooper-paldea = 9).
  * flags: 1 = lendário, 2 = mítico, 4 = bebê. Habilidades são índices em ABILITIES; oculta -1 = nenhuma.
  */
 export type PokemonDataRow = readonly [

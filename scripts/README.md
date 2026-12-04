@@ -5,7 +5,7 @@ script tem dependências (Node 22.18+ ou 24, que já remove os tipos ao importar
 
 | Script | Gera | Fonte | Quando rodar |
 | --- | --- | --- | --- |
-| `gen-pokemon-data.mjs` | `src/data/generated/` (stats, habilidades, golpes, formas, tabela de tipos antiga) | PokéAPI GraphQL beta + REST para o que faltar | Jogo, geração ou DLC nova |
+| `gen-pokemon-data.mjs` | `src/data/generated/` (stats, habilidades, golpes, formas, tabela de tipos antiga) | PokéAPI GraphQL beta + REST para o que faltar e para a geração de estreia das formas (`/pokemon-form`) | Jogo, geração ou DLC nova |
 | `gen-reference-data.mjs` | `src/data/generated/learnsets/*.ts` (quem aprende cada golpe, por jogo), `items.ts`, `natures.ts`, `characteristics.ts` | PokéAPI GraphQL beta (learnsets, ~15 s) + REST para itens que faltarem | Jogo, geração ou DLC nova; tem `--check` |
 | `gen-dex-index.mjs` | `src/data/generated/dexIndex.ts` (índice id + nome e tipos de cada Pokémon/forma, ~9 KB gz) | PokéAPI REST (`/pokemon` e os 18 `/type`) | Pokémon ou formas novas; tem `--check` |
 | `gen-megas.mjs` | `src/data/generated/megas.ts` (megas pelo grupo de versões em que estrearam; diz em quais jogos cada uma existe) | PokéAPI REST (`/pokemon-form`, ~100 requisições) | Megas novas (jogo ou DLC); tem `--check` |

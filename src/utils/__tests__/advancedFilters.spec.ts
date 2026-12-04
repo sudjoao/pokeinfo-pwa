@@ -74,6 +74,20 @@ describe('applyAdvanced', () => {
     expect(ids({ categories: ['baby'] })).toEqual([172])
   })
 
+  it('formas contam na geração em que estrearam, não na da espécie', () => {
+    // Wooper (2ª) e a forma de Paldea (9ª); Vulpix de Alola (7ª); Mega Charizard X (6ª);
+    // Growlithe de Hisui (8ª); Tauros de Paldea (9ª).
+    const forms = [194, 10253, 10103, 10034, 10229, 10250].map((id) => ({ id, name: `p${id}` }))
+    const inGeneration = (...generations: number[]) =>
+      applyAdvanced(forms, filters({ generations }), context).map((entry) => entry.id)
+    expect(inGeneration(1)).toEqual([])
+    expect(inGeneration(2)).toEqual([194])
+    expect(inGeneration(6)).toEqual([10034])
+    expect(inGeneration(7)).toEqual([10103])
+    expect(inGeneration(8)).toEqual([10229])
+    expect(inGeneration(9)).toEqual([10253, 10250])
+  })
+
   it('fraco a: gelo acerta Charizard? não (½×2); Bulbasaur sim', () => {
     expect(ids({ weakTo: 'ice' })).toEqual([1])
   })

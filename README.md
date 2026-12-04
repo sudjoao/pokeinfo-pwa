@@ -53,7 +53,8 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   (o Pokémon precisa ter os dois, ex.: Água/Terra). Combina com jogo, busca e captura e vai na URL
   (`?type=water,ground`). Não faz requisição: usa o mapa de tipos embutido no app.
 - **Filtros e ordenação** (chip "Filtros", também no team builder): ordenar por número, nome, total de
-  stats, cada stat, altura ou peso (o card mostra o valor), e filtrar por geração, categoria
+  stats, cada stat, altura ou peso (o card mostra o valor), e filtrar por geração (as formas
+  regionais, megas e Gigantamax contam na geração em que estrearam), categoria
   (lendário, mítico, bebê, comum), "fraco a" um tipo (com a tabela da geração do jogo), habilidade,
   total mínimo e só favoritos. Tudo na URL (`?sort=total&desc=1&gen=1&cat=legendary`). Os stats e
   habilidades vêm de uma tabela gerada (~26 KB gz) baixada só quando algum desses filtros é usado.
