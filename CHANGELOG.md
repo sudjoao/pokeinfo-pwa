@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.20.0] - 2026-12-04
+
 ### Alterado
 
 - Time: a aba "Time" da Pokédex virou o montador. Tocar num Pokémon põe ou tira do time, numa grade
@@ -853,7 +855,8 @@ Primeira versão estável da Pokédex em formato de PWA, consumindo a [PokéAPI]
 - As marcações de captura ficam só no aparelho, sem sincronização entre dispositivos.
 - Os gritos vêm só em `.ogg`; em navegadores sem suporte o botão de som não aparece.
 
-[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.19.0...HEAD
+[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.2...v1.19.0
 [1.18.2]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.1...v1.18.2
 [1.18.1]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.0...v1.18.1
