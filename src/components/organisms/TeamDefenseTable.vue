@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, useTemplateRef, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { TeamMember } from '@/composables/useTeam'
 import type { DefenseRow } from '@/utils/typeChart'
@@ -12,10 +13,26 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+
+/*
+ * Com 6 membros a tabela passa da largura do celular e rola na horizontal: a área que rola precisa
+ * receber foco (e ter nome) para quem usa teclado conseguir rolar. O wrapper é do VTable.
+ */
+const root = useTemplateRef<HTMLElement>('root')
+onMounted(() =>
+  watchEffect(() => {
+    const wrapper = root.value?.querySelector<HTMLElement>('.v-table__wrapper')
+    if (!wrapper) return
+    wrapper.tabIndex = 0
+    wrapper.setAttribute('role', 'region')
+    // Dentro do efeito: trocar o idioma atualiza o nome.
+    wrapper.setAttribute('aria-label', t('team.defense'))
+  }),
+)
 </script>
 
 <template>
-  <div class="team-defense">
+  <div ref="root" class="team-defense">
     <v-table density="compact" class="team-defense__table">
       <thead>
         <tr>

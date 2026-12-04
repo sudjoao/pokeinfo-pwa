@@ -59,6 +59,10 @@ interface NavItem {
 const isFavorites = (route: RouteLocationNormalizedLoaded) =>
   route.name === 'home' && route.query.fav === '1'
 
+/** O time é a aba `?tab=team` da Pokédex. */
+const isTeam = (route: RouteLocationNormalizedLoaded) =>
+  route.name === 'home' && route.query.tab === 'team'
+
 /** Navegação em três grupos: coleção, ferramentas de consulta e jogos. */
 const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
   {
@@ -68,7 +72,7 @@ const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
         icon: mdiBookOpenVariant,
         title: 'menu.pokedex',
         to: { name: 'home' },
-        isActive: (route) => route.name === 'home' && !isFavorites(route),
+        isActive: (route) => route.name === 'home' && !isFavorites(route) && !isTeam(route),
       },
       {
         icon: mdiHeartOutline,
@@ -76,7 +80,12 @@ const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
         to: { name: 'home', query: { fav: '1' } },
         isActive: isFavorites,
       },
-      { icon: mdiSwordCross, title: 'menu.team', to: { name: 'team' } },
+      {
+        icon: mdiSwordCross,
+        title: 'menu.team',
+        to: { name: 'home', query: { tab: 'team' } },
+        isActive: isTeam,
+      },
     ],
   },
   {

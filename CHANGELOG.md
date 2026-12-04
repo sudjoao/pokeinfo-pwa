@@ -7,6 +7,24 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- Time: a aba "Time" da Pokédex virou o montador. Tocar num Pokémon põe ou tira do time, numa grade
+  compacta de 3 colunas no celular, e a busca e os filtros do topo valem para ela. A tela separada
+  `/team` deixou de existir: links antigos (inclusive os compartilhados) abrem a aba Time com o
+  time carregado.
+- Time: a bandeja do rodapé mostra as fraquezas em comum do time ("Fraco a: Gelo, Fada +1") sem
+  precisar abrir o painel.
+- Time: o painel ficou mais curto. Compartilhar link, imagem e exportar para o Showdown estão num
+  menu "Compartilhar", e a análise começa logo depois dos seis espaços.
+- Time: o botão de tirar um membro ficou menor (a área de toque continua a mesma), e, no
+  computador, tocar num espaço vazio leva para a busca.
+
+### Corrigido
+
+- Time: a tabela de defesa, que rola de lado, pode ser rolada pelo teclado e é anunciada pelo
+  leitor de tela.
+
 ## [1.19.0] - 2026-12-04
 
 ### Alterado

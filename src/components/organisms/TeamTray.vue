@@ -3,14 +3,20 @@ import { computed } from 'vue'
 import { mdiChevronUp } from '@mdi/js'
 import { useI18n } from 'vue-i18n'
 import { TEAM_SIZE, type TeamMember } from '@/composables/useTeam'
+import type { DefenseRow } from '@/utils/typeChart'
 import { TYPE_COLORS } from '@/utils/pokemon'
 import PokemonAvatar from '@/components/atoms/PokemonAvatar.vue'
+import TypeChip from '@/components/atoms/TypeChip.vue'
 
 /**
  * Bandeja fixa no rodapé (celular): os 6 slots em miniatura sempre à vista enquanto a lista rola.
  * Tocar abre o sheet com o time completo e a análise; remover fica lá, longe de toques acidentais.
  */
-const props = defineProps<{ members: readonly TeamMember[] }>()
+const props = defineProps<{
+  members: readonly TeamMember[]
+  /** Fraquezas do time (a análise completa fica no sheet): as 3 primeiras aparecem aqui. */
+  threats: readonly DefenseRow[]
+}>()
 
 const emit = defineEmits<{ open: [] }>()
 
@@ -26,6 +32,10 @@ const label = computed(() =>
     ? t('team.count', { n: props.members.length, max: TEAM_SIZE })
     : t('team.trayEmpty'),
 )
+
+/** Com 2 ou mais membros a análise já diz algo; com 1, "sem fraquezas" enganaria. */
+const showSummary = computed(() => props.members.length >= 2)
+const topThreats = computed(() => props.threats.slice(0, 3))
 </script>
 
 <template>
@@ -53,6 +63,20 @@ const label = computed(() =>
         <span class="d-sr-only">{{ t('team.open') }}: </span>{{ label }}
       </span>
       <v-icon :icon="mdiChevronUp" />
+    </div>
+    <!-- Resumo da análise: dá para escolher olhando as fraquezas, sem abrir o sheet a cada toque. -->
+    <div
+      v-if="showSummary"
+      class="team-tray__summary team-tray__inner d-flex align-center flex-wrap ga-1 mt-2 text-label-medium"
+    >
+      <template v-if="topThreats.length">
+        <span>{{ t('team.trayWeak') }}</span>
+        <TypeChip v-for="row in topThreats" :key="row.type" :type="row.type" size="x-small" />
+        <span v-if="threats.length > topThreats.length">
+          {{ t('team.trayMore', { n: threats.length - topThreats.length }) }}
+        </span>
+      </template>
+      <span v-else>{{ t('team.trayNoWeak') }}</span>
     </div>
   </button>
 </template>

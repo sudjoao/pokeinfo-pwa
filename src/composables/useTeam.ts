@@ -124,11 +124,11 @@ export function useTeam(game: () => Game | null | undefined = () => null) {
     return before
   }
 
-  /** Link para compartilhar: o team builder no jogo atual com os ids na URL. */
+  /** Link para compartilhar: a aba Time da Home no jogo atual, com os ids na URL. */
   function shareUrl(context: LocationQueryRaw): string {
-    const query: LocationQueryRaw = { ...context }
+    const query: LocationQueryRaw = { ...context, tab: 'team' }
     if (ids.value.length) query.team = ids.value.join(',')
-    return new URL(router.resolve({ name: 'team', query }).href, window.location.origin).toString()
+    return new URL(router.resolve({ name: 'home', query }).href, window.location.origin).toString()
   }
 
   // Com um jogo selecionado, a análise usa a tabela de tipos e os tipos dos Pokémon da geração dele.

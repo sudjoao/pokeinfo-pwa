@@ -55,9 +55,12 @@ const router = createRouter({
       },
     },
     {
+      // O team builder virou a aba Time da Home; links antigos e compartilhados (`/team?team=…`)
+      // continuam valendo. Sem `game` na URL, o jogo salvo entra pela regra da Home (o `team` de um
+      // link não é chave neutra: um time sem jogo é o da Pokédex nacional).
       path: '/team',
       name: 'team',
-      component: () => import('@/views/TeamView.vue'),
+      redirect: (to) => ({ name: 'home', query: { ...to.query, tab: 'team' } }),
     },
     {
       path: '/compare',
@@ -142,7 +145,6 @@ router.beforeEach((to, from) => {
 /** Título da aba por tela; o do detalhe é definido pela própria view (leva o nome do Pokémon). */
 const ROUTE_TITLES: Partial<Record<string, string>> = {
   home: 'app.dexTitle',
-  team: 'app.teamTitle',
   types: 'app.typesTitle',
   compare: 'app.compareTitle',
   quiz: 'app.quizTitle',

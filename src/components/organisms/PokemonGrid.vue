@@ -32,6 +32,8 @@ const props = defineProps<{
   selectable?: boolean
   /** Cards mais largos em telas grandes (quando o grid divide a largura com um painel). */
   wide?: boolean
+  /** Cards menores, 3 por linha no celular (escolher Pokémon para o time sem rolar tanto). */
+  compact?: boolean
   /** Destino de cada card (vira link); sem ele o card é um botão de seleção (team builder). */
   linkTo?: (pokemon: PokemonListItem) => RouteLocationRaw
   /** Mostra os artworks shiny. */
@@ -199,6 +201,7 @@ onBeforeUnmount(() => {
       class="pokemon-grid__cells"
       :class="{
         'pokemon-grid__cells--wide': wide,
+        'pokemon-grid__cells--compact': compact,
         'pokemon-grid__cells--spacer': chunkIndex in collapsed,
       }"
       :style="chunkIndex in collapsed ? { height: `${collapsed[chunkIndex]}px` } : undefined"
@@ -211,6 +214,7 @@ onBeforeUnmount(() => {
         :selected-ids="selectedIds"
         :selectable="selectable"
         :wide="wide"
+        :compact="compact"
         :link-to="linkTo"
         :shiny="shiny"
         :priority-count="chunkIndex === 0 ? PRIORITY_CARDS : 0"
@@ -281,6 +285,33 @@ onBeforeUnmount(() => {
   .pokemon-grid__cells--wide {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/*
+ * Compacta: 3 colunas no celular, 4 a partir de 600 px e 6 a partir de 1280 px (múltiplos que
+ * dividem o bloco de 24, como as outras: só o último bloco tem linha incompleta).
+ */
+.pokemon-grid__cells--compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 600px) {
+  .pokemon-grid__cells--compact,
+  .pokemon-grid__cells--compact.pokemon-grid__cells--wide {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .pokemon-grid__cells--compact,
+  .pokemon-grid__cells--compact.pokemon-grid__cells--wide {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.pokemon-grid__cells--compact :deep(.pokemon-grid__cell) {
+  contain-intrinsic-size: auto 190px;
 }
 
 /* Blocos seguidos com o mesmo espaçamento das linhas; o espaçador mantém a altura do bloco. */

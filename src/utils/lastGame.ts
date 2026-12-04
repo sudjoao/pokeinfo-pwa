@@ -55,9 +55,9 @@ export function rememberRecentGame(game: Game | null): void {
  * compartilhado com filtros), a URL é respeitada como veio.
  */
 const NEUTRAL_KEYS: Partial<Record<string, readonly string[]>> = {
+  // `team` (um link de time) fica de fora: sem jogo, é um time da Pokédex nacional e não pode cair
+  // no time do jogo salvo.
   home: ['fav', 'layout', 'tab'],
-  // Um link de time sem jogo é um time da Pokédex nacional: não pode cair no time do jogo salvo.
-  team: [],
   moves: ['mode'],
   move: [],
   items: [],
@@ -77,7 +77,7 @@ export function queryWithSavedGame(
   const neutral = NEUTRAL_KEYS[routeName]
   if (!saved || !neutral) return null
   if (Object.keys(query).some((key) => !neutral.includes(key))) return null
-  // As ferramentas só usam o jogo; a Pokédex escolhida vale para a lista e o time.
-  const withDex = saved.dex && (routeName === 'home' || routeName === 'team')
+  // As ferramentas só usam o jogo; a Pokédex escolhida vale para a lista (e o time, aba dela).
+  const withDex = saved.dex && routeName === 'home'
   return { ...query, game: saved.game, ...(withDex ? { dex: saved.dex } : {}) }
 }

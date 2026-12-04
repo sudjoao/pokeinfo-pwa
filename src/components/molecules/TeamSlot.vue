@@ -30,7 +30,7 @@ const accent = computed(() => TYPE_COLORS[props.member?.types[0] ?? 'unknown'])
       <PokemonArtwork :id="member.id" alt="" :size="72" />
       <v-btn
         :icon="mdiClose"
-        size="small"
+        size="x-small"
         variant="flat"
         color="surface"
         class="team-slot__remove"
@@ -80,9 +80,16 @@ const accent = computed(() => TYPE_COLORS[props.member?.types[0] ?? 'unknown'])
 .team-slot__remove {
   position: absolute;
   z-index: 1;
-  top: 2px;
-  right: 2px;
-  opacity: 0.85;
+  top: 4px;
+  right: 4px;
+  opacity: 0.9;
+}
+
+/* Botão de 28 px para não cobrir a arte; a área de toque continua com 40 px. */
+.team-slot__remove::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 
 .team-slot--empty {

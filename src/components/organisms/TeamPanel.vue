@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  mdiChevronDown,
   mdiContentCopy,
   mdiDeleteSweepOutline,
   mdiImport,
@@ -23,6 +24,8 @@ const props = defineProps<{
   coverage: readonly CoverageRow[]
   gaps: readonly CoverageRow[]
   suggestions: readonly CounterSuggestion[]
+  /** Linha sob o título (de qual jogo é o time salvo). */
+  note?: string
 }>()
 
 const emit = defineEmits<{
@@ -86,6 +89,7 @@ function clear(): void {
           {{ t('team.clear') }}
         </v-btn>
       </div>
+      <p v-if="note" class="text-body-small opacity-70 mb-2">{{ note }}</p>
       <TeamBench
         :members="members"
         wrap
@@ -93,35 +97,39 @@ function clear(): void {
         @remove="remove"
         @add="emit('add')"
       />
+      <!-- Uma linha: compartilhar/exportar num menu, a velocidade e o importar; a análise vem logo abaixo. -->
       <div class="d-flex flex-wrap ga-2 mt-2">
-        <v-btn
-          v-if="members.length"
-          variant="tonal"
-          size="small"
-          :prepend-icon="mdiShareVariant"
-          @click="emit('share')"
-        >
-          {{ t('team.share') }}
-        </v-btn>
-        <v-btn
-          v-if="members.length"
-          variant="tonal"
-          size="small"
-          :prepend-icon="mdiImageOutline"
-          aria-haspopup="dialog"
-          @click="emit('shareImage')"
-        >
-          {{ t('shareImage.button') }}
-        </v-btn>
-        <v-btn
-          v-if="members.length"
-          variant="tonal"
-          size="small"
-          :prepend-icon="mdiContentCopy"
-          @click="emit('exportShowdown')"
-        >
-          {{ t('team.export') }}
-        </v-btn>
+        <v-menu v-if="members.length" location="bottom start">
+          <template #activator="{ props: menuProps }">
+            <v-btn
+              v-bind="menuProps"
+              variant="tonal"
+              size="small"
+              :prepend-icon="mdiShareVariant"
+              :append-icon="mdiChevronDown"
+            >
+              {{ t('team.shareMenu') }}
+            </v-btn>
+          </template>
+          <v-list density="compact" :aria-label="t('team.shareMenu')">
+            <v-list-item
+              :prepend-icon="mdiShareVariant"
+              :title="t('team.share')"
+              @click="emit('share')"
+            />
+            <v-list-item
+              :prepend-icon="mdiImageOutline"
+              :title="t('shareImage.button')"
+              aria-haspopup="dialog"
+              @click="emit('shareImage')"
+            />
+            <v-list-item
+              :prepend-icon="mdiContentCopy"
+              :title="t('team.export')"
+              @click="emit('exportShowdown')"
+            />
+          </v-list>
+        </v-menu>
         <v-btn
           v-if="members.length"
           variant="tonal"
@@ -132,7 +140,7 @@ function clear(): void {
           {{ t('speed.fromTeam') }}
         </v-btn>
         <v-btn
-          variant="tonal"
+          variant="text"
           size="small"
           :prepend-icon="mdiImport"
           aria-haspopup="dialog"

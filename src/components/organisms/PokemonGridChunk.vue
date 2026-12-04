@@ -14,6 +14,7 @@ const props = defineProps<{
   selectedIds?: ReadonlySet<number>
   selectable?: boolean
   wide?: boolean
+  compact?: boolean
   linkTo?: (pokemon: PokemonListItem) => RouteLocationRaw
   shiny?: boolean
   /** Quantos cards do início baixam a imagem já, com prioridade (só o primeiro bloco). */
@@ -40,6 +41,7 @@ function caughtOf(pokemon: PokemonListItem): boolean | undefined {
       selectedIds?.has(pokemon.id),
       selectable,
       wide,
+      compact,
       linkTo,
       shiny,
       index,
@@ -51,6 +53,7 @@ function caughtOf(pokemon: PokemonListItem): boolean | undefined {
       :caught="caughtOf(pokemon)"
       :selected="selectedIds?.has(pokemon.id)"
       :selectable="selectable"
+      :compact="compact"
       :link-to="linkTo"
       :shiny="shiny"
       :priority="index < (priorityCount ?? 0)"

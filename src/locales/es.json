@@ -3,7 +3,6 @@
     "name": "PokeInfo",
     "dexTitle": "PokeInfo",
     "detailTitle": "{name} · PokeInfo",
-    "teamTitle": "Crear equipo · PokeInfo",
     "typesTitle": "Calculadora de tipos · PokeInfo",
     "compareTitle": "Comparar · PokeInfo",
     "quizTitle": "¿Quién es ese Pokémon? · PokeInfo",
@@ -330,8 +329,6 @@
     "hint": "Elige hasta 2 tipos. Con 2, solo aparecen los Pokémon que tienen ambos."
   },
   "team": {
-    "title": "Crear equipo",
-    "edit": "Elegir Pokémon",
     "savedFor": "Equipo guardado para {game}. Toca un miembro para ver los detalles.",
     "savedNational": "Equipo guardado para la Pokédex Nacional. Elige un juego para crear su equipo.",
     "fromLink": "Equipo del enlace cargado.",
@@ -344,7 +341,7 @@
     "open": "Abrir el equipo",
     "inTeam": "En el equipo",
     "full": "Equipo completo: quita un Pokémon para añadir otro.",
-    "pickHint": "Toca una tarjeta para añadirla al equipo; tócala de nuevo para quitarla.",
+    "pickHint": "Toca un Pokémon para añadirlo o quitarlo del equipo.",
     "analysisEmpty": "Añade Pokémon al equipo para ver debilidades y cobertura.",
     "defense": "Defensa",
     "defenseHint": "Daño que cada tipo de ataque hace a cada miembro: rojo es debilidad, verde es resistencia.",
@@ -378,7 +375,11 @@
     "addFromDetail": "Añadir al equipo de {game}",
     "removeFromDetail": "Quitar del equipo de {game}",
     "addedFromDetail": "{name} se unió al equipo de {game}.",
-    "removedFromDetail": "{name} salió del equipo de {game}."
+    "removedFromDetail": "{name} salió del equipo de {game}.",
+    "trayWeak": "Débil a:",
+    "trayMore": "+{n}",
+    "trayNoWeak": "Sin debilidades en común",
+    "shareMenu": "Compartir"
   },
   "versionFilter": {
     "chip": "Versión",

@@ -277,16 +277,7 @@ function skipToContent(): void {
     <RouterView v-slot="{ Component }">
       <!-- Lista ↔ detalhe com View Transition: a troca é imediata e o navegador anima (viewTransition.ts). -->
       <Transition name="page" :css="!nativePageTransition">
-        <KeepAlive
-          :include="[
-            'HomeView',
-            'MovesView',
-            'ItemsView',
-            'SpeedView',
-            'StatsToolView',
-            'TeamView',
-          ]"
-        >
+        <KeepAlive :include="['HomeView', 'MovesView', 'ItemsView', 'SpeedView', 'StatsToolView']">
           <component :is="Component" />
         </KeepAlive>
       </Transition>

@@ -41,6 +41,8 @@ const props = defineProps<{
   selectable?: boolean
   /** Mostra o artwork shiny. */
   shiny?: boolean
+  /** Card menor (grade de 3 colunas no celular): sem o número nacional e com chips menores. */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -90,7 +92,7 @@ function onLinkClick(event: MouseEvent): void {
   <div
     v-ripple
     class="v-card v-card--hover v-card--link v-card--density-default v-card--variant-elevated rounded-lg elevation-1 pokemon-card stretched-host"
-    :class="{ 'pokemon-card--selected': selected }"
+    :class="{ 'pokemon-card--selected': selected, 'pokemon-card--compact': compact }"
     :style="{ '--accent': accent }"
     :data-pokemon-id="pokemon.id"
   >
@@ -128,14 +130,14 @@ function onLinkClick(event: MouseEvent): void {
         <div class="d-flex align-baseline flex-wrap ga-1">
           <DexNumber v-if="regional" :id="pokemon.dexNumber!" :digits="3" />
           <DexNumber v-else :id="speciesId" />
-          <span v-if="regional" class="pokemon-card__national text-label-small">
+          <span v-if="regional && !compact" class="pokemon-card__national text-label-small">
             {{ t('common.national') }} {{ nationalLabel }}
           </span>
         </div>
         <span v-if="pokemon.sortLabel" class="pokemon-card__sort text-label-small">
           {{ pokemon.sortLabel }}
         </span>
-        <div class="v-card-title text-title-medium pa-0">
+        <div class="v-card-title pa-0" :class="compact ? 'text-label-large' : 'text-title-medium'">
           <a v-if="href" :href="href" class="stretched-action" @click="onLinkClick">
             {{ name }}
           </a>
@@ -160,7 +162,12 @@ function onLinkClick(event: MouseEvent): void {
       </div>
     </div>
     <div class="v-card-text d-flex flex-wrap ga-1 pt-0">
-      <TypeChip v-for="type in pokemon.types" :key="type" :type="type" />
+      <TypeChip
+        v-for="type in pokemon.types"
+        :key="type"
+        :type="type"
+        :size="compact ? 'x-small' : undefined"
+      />
     </div>
     <span class="v-card__overlay" />
     <span class="v-card__underlay" />
@@ -215,6 +222,30 @@ function onLinkClick(event: MouseEvent): void {
   border-radius: 50%;
   background: rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-on-primary));
+}
+
+/* Compacto: menos recuo em volta do nome e dos tipos (a largura do card é ~110 px no celular). */
+.pokemon-card--compact .pokemon-card__art {
+  padding: 4px !important;
+}
+
+.pokemon-card--compact .v-card-item {
+  padding: 6px 8px 2px;
+}
+
+.pokemon-card--compact .v-card-text {
+  padding: 0 8px 8px;
+}
+
+.pokemon-card--compact .v-card-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pokemon-card--compact .pokemon-card__check {
+  top: 4px;
+  left: 4px;
 }
 
 .pokemon-card__sort {

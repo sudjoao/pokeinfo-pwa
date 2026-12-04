@@ -3,7 +3,6 @@
     "name": "PokeInfo",
     "dexTitle": "PokeInfo",
     "detailTitle": "{name} · PokeInfo",
-    "teamTitle": "Montar time · PokeInfo",
     "typesTitle": "Calculadora de tipos · PokeInfo",
     "compareTitle": "Comparar · PokeInfo",
     "quizTitle": "Quem é esse Pokémon? · PokeInfo",
@@ -330,8 +329,6 @@
     "hint": "Escolha até 2 tipos. Com 2, só aparecem Pokémon que têm os dois."
   },
   "team": {
-    "title": "Montar time",
-    "edit": "Escolher Pokémon",
     "savedFor": "Time salvo para {game}. Toque em um membro para ver os detalhes.",
     "savedNational": "Time salvo para a Pokédex nacional. Escolha um jogo para montar o time dele.",
     "fromLink": "Time do link carregado.",
@@ -344,7 +341,7 @@
     "open": "Abrir o time",
     "inTeam": "No time",
     "full": "Time completo: remova um Pokémon para adicionar outro.",
-    "pickHint": "Toque em um card para adicionar ao time; toque de novo para remover.",
+    "pickHint": "Toque num Pokémon para pôr ou tirar do time.",
     "analysisEmpty": "Adicione Pokémon ao time para ver fraquezas e cobertura.",
     "defense": "Defesa",
     "defenseHint": "Dano que cada tipo de ataque causa em cada membro: vermelho é fraqueza, verde é resistência.",
@@ -378,7 +375,11 @@
     "addFromDetail": "Adicionar ao time de {game}",
     "removeFromDetail": "Tirar do time de {game}",
     "addedFromDetail": "{name} entrou no time de {game}.",
-    "removedFromDetail": "{name} saiu do time de {game}."
+    "removedFromDetail": "{name} saiu do time de {game}.",
+    "trayWeak": "Fraco a:",
+    "trayMore": "+{n}",
+    "trayNoWeak": "Sem fraquezas em comum",
+    "shareMenu": "Compartilhar"
   },
   "versionFilter": {
     "chip": "Versão",

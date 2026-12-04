@@ -52,10 +52,10 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
 - **Filtro por tipo**: chip "Tipo" abre um seletor com os 18 tipos; dá para escolher até dois
   (o Pokémon precisa ter os dois, ex.: Água/Terra). Combina com jogo, busca e captura e vai na URL
   (`?type=water,ground`). Não faz requisição: usa o mapa de tipos embutido no app.
-- **Filtros e ordenação** (chip "Filtros", também no team builder): ordenar por número, nome, total de
-  stats, cada stat, altura ou peso (o card mostra o valor), e filtrar por geração (as formas
-  regionais, megas e Gigantamax contam na geração em que estrearam), categoria
-  (lendário, mítico, bebê, comum), "fraco a" um tipo (com a tabela da geração do jogo), habilidade,
+- **Filtros e ordenação** (valem também na aba Time): ordenar por número, nome, total de stats, cada
+  stat, altura ou peso (botão da barra da lista; o card mostra o valor); chip "Geração" com a região
+  e a contagem de cada uma (as formas regionais, megas e Gigantamax contam na geração em que
+  estrearam); e, no chip "Filtros", megas, categoria (lendário, mítico, bebê, comum), "fraco a" um tipo (com a tabela da geração do jogo), habilidade,
   total mínimo e só favoritos. Tudo na URL (`?sort=total&desc=1&gen=1&cat=legendary`). Os stats e
   habilidades vêm de uma tabela gerada (~26 KB gz) baixada só quando algum desses filtros é usado.
 - **Favoritos**: coração no detalhe; o menu tem o atalho "Favoritos" (`/?fav=1`).
@@ -76,23 +76,23 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   nível, natureza, EVs e os stats do jogo, dá a faixa de cada IV (estreitada pela característica),
   ou faz o inverso.
 - **Velocidade** (`/speed`): speed tiers no nível 50 ou 100 (mín, neutro, máx, máx com natureza),
-  com Choice Scarf, Tailwind e estágios, por jogo, e o time destacado (atalho no team builder).
+  com Choice Scarf, Tailwind e estágios, por jogo, e o time destacado (atalho no painel do time).
 - **Pokémon do dia** (`/daily`): adivinhe o Pokémon em até 8 palpites com pistas de geração, tipos,
   altura, peso e total de stats. O mesmo para todos no mesmo dia, sem servidor (a data escolhe uma
   posição numa permutação fixa das 1.025 espécies); resultado em emojis para compartilhar,
   estatísticas salvas e no backup, e modo treino.
 - **Quem é esse Pokémon?** (`/quiz`): silhueta com 4 opções, grito como dica, filtro por geração,
   sequência e recorde salvo no aparelho. O menu também tem "Pokémon aleatório".
-- **Team builder** (`/team`): monte um time de até 6 Pokémon tocando nos cards da mesma listagem
-  filtrada (jogo, Pokédex, versão, tipo, busca, capturados). No celular, uma bandeja fixa no rodapé
+- **Team builder** (aba "Time" da Home, `/?tab=team`): monte um time de até 6 Pokémon tocando nos
+  cards da mesma listagem filtrada (jogo, Pokédex, versão, tipo, busca, capturados), numa grade
+  compacta de 3 colunas no celular. No celular, uma bandeja fixa no rodapé
   mostra os 6 slots enquanto a lista rola e abre um sheet com o time completo; no desktop, o time
   fica num painel lateral que acompanha a rolagem. Nos dois casos aparecem as fraquezas do time,
   a tabela defensiva (quanto cada tipo de ataque causa em cada membro) e a cobertura ofensiva por
   STAB (tipos que o time acerta de forma super efetiva e os que ficam sem cobertura). O time fica
-  **salvo no aparelho, um por jogo** (e entra no backup e na sincronização com a conta), e aparece
-  na **aba "Time" da Home** com a análise completa, para voltar a ele durante o jogo. O link
-  compartilhado (`/team?game=scarlet-violet&team=906,909,912`) carrega o time no jogo dele, com
-  desfazer se já havia outro. A análise usa a tabela de tipos da geração do jogo selecionado.
+  **salvo no aparelho, um por jogo** (e entra no backup e na sincronização com a conta), e a bandeja
+  resume as fraquezas em comum. O link compartilhado (`/?tab=team&game=scarlet-violet&team=906,909,912`;
+  o antigo `/team?...` redireciona) carrega o time no jogo dele, com desfazer se já havia outro. A análise usa a tabela de tipos da geração do jogo selecionado.
   O time pode ser **copiado e importado no formato do Pokémon Showdown** (só as espécies; itens,
   golpes e EVs são ignorados na importação), e o painel sugere Pokémon da lista atual que
   **resistem às fraquezas do time** sem serem fracos a elas (tocar adiciona).
@@ -100,7 +100,7 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   o card mostra um selo "Só Sword" quando a espécie só existe naquela versão, e a chip "Versão" abre
   um seletor com três grupos que cobrem a Pokédex inteira: "Sword e Shield", "Só Sword" e "Só Shield",
   cada um com a contagem da Pokédex atual. Dá para marcar um ou mais grupos; sem marcação aparecem
-  todos (`?versions=both,sword`). A tela de detalhes mostra a mesma informação no hero. Funciona também no team builder. A lista é estática
+  todos (`?versions=both,sword`). A tela de detalhes mostra a mesma informação no hero. Funciona também na aba Time. A lista é estática
   (`src/data/exclusives.ts`, gerada a partir da Bulbapedia), porque a PokéAPI não tem esse dado:
   os encontros por área são incompletos nas gerações 8 e 9 e não cobrem presentes, fósseis e evoluções.
 - **Capturados por jogo**: com um jogo selecionado, cada card ganha uma Poké Bola para marcar o
@@ -293,7 +293,6 @@ src/
   views/
     HomeView.vue              # página inicial (fica em KeepAlive para preservar o scroll)
     PokemonDetailView.vue     # página de detalhes
-    TeamView.vue              # team builder (mesma listagem da Home + time + análise)
 ```
 
 ### Fluxo de dados

@@ -3,7 +3,6 @@
     "name": "PokeInfo",
     "dexTitle": "PokeInfo",
     "detailTitle": "{name} · PokeInfo",
-    "teamTitle": "Team builder · PokeInfo",
     "typesTitle": "Type calculator · PokeInfo",
     "compareTitle": "Compare · PokeInfo",
     "quizTitle": "Who's that Pokémon? · PokeInfo",
@@ -330,8 +329,6 @@
     "hint": "Pick up to 2 types. With 2, only Pokémon that have both are shown."
   },
   "team": {
-    "title": "Team builder",
-    "edit": "Pick Pokémon",
     "savedFor": "Team saved for {game}. Tap a member to see the details.",
     "savedNational": "Team saved for the National Pokédex. Pick a game to build its team.",
     "fromLink": "Team from the link loaded.",
@@ -344,7 +341,7 @@
     "open": "Open the team",
     "inTeam": "In team",
     "full": "Team is full: remove a Pokémon to add another one.",
-    "pickHint": "Tap a card to add it to the team; tap again to remove it.",
+    "pickHint": "Tap a Pokémon to add it to or remove it from the team.",
     "analysisEmpty": "Add Pokémon to the team to see weaknesses and coverage.",
     "defense": "Defense",
     "defenseHint": "Damage each attacking type deals to each member: red is a weakness, green a resistance.",
@@ -378,7 +375,11 @@
     "addFromDetail": "Add to the {game} team",
     "removeFromDetail": "Remove from the {game} team",
     "addedFromDetail": "{name} joined the {game} team.",
-    "removedFromDetail": "{name} left the {game} team."
+    "removedFromDetail": "{name} left the {game} team.",
+    "trayWeak": "Weak to:",
+    "trayMore": "+{n}",
+    "trayNoWeak": "No shared weaknesses",
+    "shareMenu": "Share"
   },
   "versionFilter": {
     "chip": "Version",

@@ -12,6 +12,7 @@ import {
 } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useDisplay } from 'vuetify'
 import {
   mdiCheckboxMultipleMarkedOutline,
   mdiClipboardListOutline,
@@ -415,6 +416,13 @@ function copySelection(): void {
 
 useShortcut(['Escape'], () => exitSelection({ focus: true }))
 
+/** No celular a aba Time tem a bandeja no rodapé; a seleção tem a barra dela. */
+const { mdAndUp } = useDisplay()
+const backToTopOffset = computed(() => {
+  if (selecting.value) return selectionBarHeight.value
+  return view.value === 'team' && !mdAndUp.value ? 104 : 0
+})
+
 const listArea = useTemplateRef<HTMLElement>('listArea')
 useDragSelect({
   container: listArea,
@@ -612,13 +620,96 @@ onActivated(() => {
 
     <LeagueList v-else-if="view === 'leaders' && game" :game="game" @select="openPokemonId" />
 
-    <TeamTab
-      v-else-if="view === 'team'"
-      :game="game"
-      :dex="dex"
-      :candidates="filtered"
-      :types="typeFilter"
-    />
+    <!-- Time: a mesma lista (busca e filtros do cabeçalho), compacta; tocar entra ou sai do time. -->
+    <TeamTab v-else-if="view === 'team'" :game="game" :dex="dex" :candidates="filtered">
+      <template #default="{ teamIds, toggle }">
+        <GameListBar
+          v-if="game && dex"
+          class="mb-3"
+          :game="game"
+          :dex="dex"
+          :caught-filter="caughtFilter"
+          :caught-count="caughtCount"
+          :missing-count="missingCount"
+          @select-dex="setDex"
+          @select-caught="setCaughtFilter"
+        />
+        <ResultsAnnouncer :count="filtered.length" :ready="!sourceLoading && !sourceError" />
+        <div
+          v-if="hasFilters && !sourceLoading && !sourceError && !isEmpty"
+          class="d-flex align-center flex-wrap ga-2 mb-2 text-body-small"
+        >
+          <span class="opacity-70" aria-hidden="true">{{
+            t('home.resultsCount', filtered.length)
+          }}</span>
+          <v-btn
+            variant="text"
+            size="small"
+            density="comfortable"
+            :prepend-icon="mdiFilterRemoveOutline"
+            class="text-none"
+            @click="clearFilters"
+          >
+            {{ t('home.clearFilters') }}
+          </v-btn>
+        </div>
+        <div class="d-flex align-center ga-3 mb-3">
+          <SortMenu
+            :sort="advanced.sort"
+            :desc="advanced.desc"
+            :disabled="sourceLoading || !!sourceError"
+            @update="setSort"
+          />
+          <p class="team-pick-hint text-body-small flex-grow-1 mb-0">{{ t('team.pickHint') }}</p>
+          <v-btn
+            :icon="mdiShimmer"
+            :variant="shiny ? 'flat' : 'tonal'"
+            :color="shiny ? 'secondary' : undefined"
+            density="comfortable"
+            :aria-pressed="shiny"
+            :aria-label="t('home.shinyToggle')"
+            :title="t('home.shinyToggle')"
+            @click="toggleShiny"
+          />
+        </div>
+
+        <v-row v-if="sourceLoading" density="compact">
+          <v-col v-for="n in 12" :key="n" cols="4" sm="3" lg="2">
+            <PokemonCardSkeleton />
+          </v-col>
+        </v-row>
+        <EmptyState
+          v-else-if="sourceError"
+          variant="error"
+          :title="t('home.loadErrorTitle')"
+          :message="sourceError"
+          :action-label="t('common.retry')"
+          @action="retry"
+        />
+        <EmptyState
+          v-else-if="isEmpty"
+          :title="t('home.emptyTitle')"
+          :message="t('home.emptyFiltered')"
+          :action-label="hasFilters ? t('home.clearFilters') : undefined"
+          :action-icon="mdiFilterRemoveOutline"
+          @action="clearFilters"
+        />
+        <PokemonGrid
+          v-else
+          :key="listKey"
+          :items="items"
+          :status="status"
+          :error-message="errorMessage"
+          :selected-ids="teamIds"
+          :shiny="shiny"
+          compact
+          wide
+          @load="loadMore"
+          @retry="retry"
+          @select="toggle($event.id)"
+        />
+      </template>
+    </TeamTab>
 
     <template v-else>
       <GameListBar
@@ -871,7 +962,7 @@ onActivated(() => {
       @clear="clearAvailability"
     />
 
-    <BackToTop :offset="selecting ? selectionBarHeight : 0" />
+    <BackToTop :offset="backToTopOffset" />
 
     <ExportListSheet
       v-if="exportMounted"
