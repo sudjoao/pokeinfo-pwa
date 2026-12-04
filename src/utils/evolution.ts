@@ -1,4 +1,4 @@
-import type { EvolutionRequirement } from '@/types/pokemon'
+import type { EvolutionNode, EvolutionRequirement } from '@/types/pokemon'
 import { formatPokemonName, isPokemonType } from '@/utils/pokemon'
 
 export type { EvolutionRequirement }
@@ -202,4 +202,20 @@ const VERSION_GROUP_LABELS: Record<string, string> = {
 /** "sword-shield" -> "Sword/Shield" */
 export function formatVersionGroup(name: string): string {
   return VERSION_GROUP_LABELS[name] ?? formatPokemonName(name)
+}
+
+/**
+ * Estágios de uma cadeia sem ramificação, da base ao último (Charmander → Charmeleon → Charizard);
+ * null quando algum estágio evolui para mais de uma espécie (Eevee, Oddish). No celular, a cadeia
+ * linear cabe numa linha; a ramificada vira grade.
+ */
+export function linearEvolutionPath(root: EvolutionNode): EvolutionNode[] | null {
+  const stages: EvolutionNode[] = []
+  let node: EvolutionNode | undefined = root
+  while (node) {
+    if (node.evolvesTo.length > 1) return null
+    stages.push(node)
+    node = node.evolvesTo[0]
+  }
+  return stages
 }

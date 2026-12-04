@@ -208,12 +208,19 @@
     "sectionsLabel": "Seções da ficha",
     "sections": {
       "defenses": "Fraquezas",
-      "about": "Sobre",
       "stats": "Stats",
       "evolution": "Evolução",
       "moves": "Golpes",
-      "locations": "Onde encontrar"
-    }
+      "locations": "Onde encontrar",
+      "more": "Mais"
+    },
+    "actions": "Ações",
+    "moreActions": "Mais ações",
+    "shareLink": "Compartilhar link",
+    "moreTitle": "Mais detalhes",
+    "moreSummary": "Pokédex, dados, treino, reprodução, sprites e mais",
+    "locationsShowMore": "Mostrar todos os {n} locais",
+    "neighborsLabelEnd": "Pokémon anterior e próximo (fim da ficha)"
   },
   "type": {
     "normal": "Normal",
@@ -1127,7 +1134,6 @@
   "shareImage": {
     "title": "Imagem para compartilhar",
     "button": "Imagem",
-    "link": "Link",
     "error": "Não foi possível gerar a imagem.",
     "downloaded": "Imagem baixada.",
     "teamTitle": "Meu time",

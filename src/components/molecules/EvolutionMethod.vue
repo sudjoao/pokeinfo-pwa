@@ -17,6 +17,11 @@ const props = defineProps<{
   /** Nome da espécie-alvo, para rotular formas ("Lycanroc" -> "forma Midday"). */
   speciesName: string
   vertical?: boolean
+  /**
+   * Entre estágios compactos numa linha (celular): seta e texto pequenos numa coluna estreita; os
+   * métodos de outros jogos abrem num menu (a lista não cabe na coluna).
+   */
+  compact?: boolean
 }>()
 
 const { t, locale } = useI18n()
@@ -71,7 +76,44 @@ function formOf(method: EvolutionMethod): string | null {
 </script>
 
 <template>
-  <div class="evolution-method" :class="{ 'evolution-method--vertical': vertical }">
+  <div v-if="compact" class="evolution-method evolution-method--compact">
+    <v-icon :icon="mdiArrowRight" size="20" class="opacity-60" />
+    <div v-for="(method, i) in primary" :key="i" class="text-label-small">
+      {{ describe(method) }}
+      <span v-if="formOf(method)" class="font-weight-bold">
+        {{ t('detail.resultForm', { form: formOf(method) }) }}
+      </span>
+    </div>
+    <v-menu v-if="others.length" location="bottom">
+      <template #activator="{ props: menuProps }">
+        <v-btn
+          v-bind="menuProps"
+          size="x-small"
+          variant="text"
+          class="px-1 text-none"
+          :aria-label="t('detail.otherGames', { n: others.length })"
+        >
+          +{{ others.length }}
+        </v-btn>
+      </template>
+      <v-card max-width="280">
+        <v-card-text>
+          <ul class="evolution-method__others text-body-small mt-0">
+            <li v-for="(method, i) in others" :key="i">
+              {{ describe(method) }}
+              <span v-if="formOf(method)" class="font-weight-bold">
+                {{ t('detail.resultForm', { form: formOf(method) }) }}
+              </span>
+              <span v-if="method.versionGroup" class="opacity-70">
+                ({{ formatVersionGroup(method.versionGroup) }})
+              </span>
+            </li>
+          </ul>
+        </v-card-text>
+      </v-card>
+    </v-menu>
+  </div>
+  <div v-else class="evolution-method" :class="{ 'evolution-method--vertical': vertical }">
     <v-icon :icon="vertical ? mdiArrowDown : mdiArrowRight" size="28" class="opacity-60" />
     <div class="evolution-method__text">
       <div v-for="(method, i) in primary" :key="i" class="text-body-small">
@@ -130,6 +172,28 @@ function formOf(method: EvolutionMethod): string | null {
   max-width: 150px;
   text-align: center;
   padding: 4px 0;
+}
+
+.evolution-method--compact {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-width: 40px;
+  max-width: 64px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+/* Na coluna estreita (ramificações no celular), "+5 em outros jogos" quebra em vez de vazar. */
+.evolution-method--vertical .v-btn {
+  height: auto;
+  min-height: 28px;
+  max-width: 100%;
+}
+
+.evolution-method--vertical .v-btn :deep(.v-btn__content) {
+  white-space: normal;
 }
 
 .evolution-method__others {

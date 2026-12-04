@@ -19,6 +19,11 @@ const props = defineProps<{
    * fica) e volta ao rolar para cima.
    */
   collapsible?: boolean
+  /**
+   * Esconde o título só na tela (o h1 continua para o leitor de tela e para o foco): na ficha, o
+   * nome já está no hero logo abaixo e só aparece aqui quando o hero sai da tela.
+   */
+  titleHidden?: boolean
 }>()
 
 const emit = defineEmits<{ back: [] }>()
@@ -64,6 +69,7 @@ function onFocusIn(): void {
       tag="h1"
       tabindex="-1"
       class="app-header__title font-weight-bold"
+      :class="{ 'app-header__title--hidden': titleHidden }"
     >
       {{ title }}
     </v-app-bar-title>
@@ -97,6 +103,12 @@ function onFocusIn(): void {
 
 .app-header__title {
   margin-block: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* Com foco (o h1 recebe o foco ao abrir a tela), aparece: o contorno do foco não pode ficar no vazio. */
+.app-header__title--hidden:not(:focus-visible) {
+  opacity: 0;
 }
 
 .app-header__title-slot {
@@ -129,6 +141,7 @@ function onFocusIn(): void {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-header__title,
   .app-header--collapsible,
   .app-header--collapsible :deep(.v-toolbar__content) {
     transition: none;

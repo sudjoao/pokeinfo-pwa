@@ -20,7 +20,12 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
 - Cards no padrão **Material Design 3** com artwork oficial, número, nome e tipos traduzidos.
 - **Tela de detalhes** (`/pokemon/:id`, aceita número ou nome): artwork (com botão para ver a versão
   shiny), categoria da espécie, altura/peso, habilidades (com a oculta marcada), stats base com barras,
-  formas alternativas e navegação anterior/próximo. Também:
+  formas alternativas e navegação anterior/próximo. A ficha segue a ordem do que se consulta durante
+  o jogo: hero (com os botões **Capturado**, **No time** e favorito), formas, fraquezas, evolução,
+  onde encontrar, stats e habilidades e golpes; o resto (Pokédex, dados, treino, reprodução, itens,
+  mudanças entre gerações, sprites e a caçada de shiny sem contador) fica em **Mais detalhes**,
+  recolhido (o aparelho lembra se ficou aberto). Chips grudados levam a cada seção (`#evolution`,
+  `#locations`…). No celular, a cadeia de evolução sem ramificação cabe numa linha. Também:
   - **Pokédex por jogo**: com um jogo selecionado, o texto da Pokédex é o de uma versão dele; dá para
     abrir todas as entradas (textos repetidos entre versões aparecem uma vez só).
   - **Fraquezas e resistências** (4×, 2×, ½, ¼, imune) com a tabela de tipos da geração do jogo.
@@ -41,7 +46,8 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
     tudo do mesmo `/pokemon/{id}`, sem requisição a mais.
 - **Cadeia de evolução** com o "como evoluir" em português para todos os gatilhos da PokéAPI
   (nível, item, troca, amizade, local, hora do dia, golpe conhecido, stats, formas regionais…).
-  O método padrão dos jogos atuais fica em destaque; métodos de jogos antigos ficam recolhidos.
+  O método padrão dos jogos atuais fica em destaque; métodos de jogos antigos ficam recolhidos
+  (no celular, num menu "+N").
 - **Grito do Pokémon**: começa desligado; o botão de som no cabeçalho liga os gritos ao abrir
   um Pokémon (um aviso aponta para ele na primeira visita). O alto-falante do detalhe toca sempre.
 - **Onde encontrar**: a tela de detalhes lista os locais em que o Pokémon aparece, com método de

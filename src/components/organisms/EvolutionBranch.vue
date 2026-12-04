@@ -15,6 +15,8 @@ const props = defineProps<{
   forms?: Record<number, PokemonIndexEntry>
   currentSpeciesId: number
   vertical?: boolean
+  /** Estágios compactos (celular): três cabem lado a lado numa ramificação (Eevee). */
+  compact?: boolean
   /** Profundidade na cadeia (0 = base), repassada ao estágio pra escalonar a entrada. */
   depth?: number
 }>()
@@ -29,6 +31,7 @@ const depth = props.depth ?? 0
     class="evolution-branch"
     :class="{
       'evolution-branch--vertical': vertical,
+      'evolution-branch--compact': compact,
       'evolution-branch--wide': !vertical && node.evolvesTo.length > 3,
     }"
   >
@@ -41,6 +44,7 @@ const depth = props.depth ?? 0
       :current="node.speciesId === currentSpeciesId"
       :is-baby="node.isBaby"
       :depth="depth"
+      :compact="compact"
       @select="emit('select', $event)"
     />
 
@@ -53,6 +57,7 @@ const depth = props.depth ?? 0
           :forms="forms"
           :current-species-id="currentSpeciesId"
           :vertical="vertical"
+          :compact="compact"
           :depth="depth + 1"
           @select="emit('select', $event)"
         />
@@ -106,5 +111,17 @@ const depth = props.depth ?? 0
   gap: 0;
   align-items: center;
   width: 150px;
+}
+
+/* Compacto: estágios de largura fixa (o flex do modo em linha não vale aqui), três por linha. */
+.evolution-branch--compact > .evolution-stage {
+  flex: 0 0 auto;
+  width: 100px;
+}
+
+.evolution-branch--vertical.evolution-branch--compact
+  > .evolution-branch__children
+  > .evolution-branch__child {
+  width: 100px;
 }
 </style>

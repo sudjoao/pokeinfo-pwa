@@ -3,9 +3,11 @@ import { computed, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useI18n } from 'vue-i18n'
 import type { EvolutionChain, PokemonIndexEntry, PokemonSummary } from '@/types/pokemon'
-import { formatItemName } from '@/utils/evolution'
+import { formatItemName, linearEvolutionPath } from '@/utils/evolution'
 import { useVocabularyStore } from '@/stores/vocabulary'
 import EvolutionBranch from '@/components/organisms/EvolutionBranch.vue'
+import EvolutionStage from '@/components/molecules/EvolutionStage.vue'
+import EvolutionMethod from '@/components/molecules/EvolutionMethod.vue'
 
 const props = defineProps<{
   chain: EvolutionChain
@@ -22,6 +24,12 @@ const { t, locale } = useI18n()
 const vocabularyStore = useVocabularyStore()
 
 const hasEvolutions = computed(() => props.chain.root.evolvesTo.length > 0)
+
+/** Estágios da cadeia sem ramificação (null quando ramifica): ver `linearEvolutionPath`. */
+const linearStages = computed(() => linearEvolutionPath(props.chain.root))
+
+/** No celular, uma cadeia sem ramificação cabe numa linha (antes era uma coluna de ~700 px). */
+const row = computed(() => smAndDown.value && linearStages.value !== null)
 
 watch(
   () => [props.chain.babyTriggerItem, locale.value] as const,
@@ -47,13 +55,34 @@ const babyItem = computed(() => {
         {{ t('detail.noEvolution') }}
       </p>
       <template v-else>
-        <div class="evolution-chain" :class="{ 'evolution-chain--vertical': smAndDown }">
+        <ol v-if="row" class="evolution-chain evolution-chain--row">
+          <template v-for="(stage, index) in linearStages" :key="stage.speciesId">
+            <li v-if="index > 0" class="evolution-chain__step">
+              <EvolutionMethod :methods="stage.methods" :species-name="stage.name" compact />
+            </li>
+            <li class="evolution-chain__stage">
+              <EvolutionStage
+                :species-id="forms?.[stage.speciesId]?.id ?? stage.speciesId"
+                :name="forms?.[stage.speciesId]?.name ?? stage.name"
+                :dex-number="stage.speciesId"
+                :summary="summaries[stage.speciesId]"
+                :current="stage.speciesId === currentSpeciesId"
+                :is-baby="stage.isBaby"
+                :depth="index"
+                compact
+                @select="emit('select', $event)"
+              />
+            </li>
+          </template>
+        </ol>
+        <div v-else class="evolution-chain" :class="{ 'evolution-chain--vertical': smAndDown }">
           <EvolutionBranch
             :node="chain.root"
             :summaries="summaries"
             :forms="forms"
             :current-species-id="currentSpeciesId"
             :vertical="smAndDown"
+            :compact="smAndDown"
             @select="emit('select', $event)"
           />
         </div>
@@ -70,6 +99,29 @@ const babyItem = computed(() => {
 .evolution-chain {
   overflow-x: auto;
   padding: 4px 0 8px;
+}
+
+.evolution-chain--row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* Usa parte do recuo do card: cada estágio ganha uns pixels para o nome caber. */
+  margin: 0 -8px;
+  padding: 4px 0 8px;
+  list-style: none;
+  overflow: visible;
+}
+
+.evolution-chain__stage {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.evolution-chain__step {
+  display: flex;
+  flex: 0 0 auto;
 }
 
 .evolution-chain--vertical {

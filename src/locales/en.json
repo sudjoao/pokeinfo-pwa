@@ -208,12 +208,19 @@
     "sectionsLabel": "Page sections",
     "sections": {
       "defenses": "Weaknesses",
-      "about": "About",
       "stats": "Stats",
       "evolution": "Evolution",
       "moves": "Moves",
-      "locations": "Locations"
-    }
+      "locations": "Locations",
+      "more": "More"
+    },
+    "actions": "Actions",
+    "moreActions": "More actions",
+    "shareLink": "Share link",
+    "moreTitle": "More details",
+    "moreSummary": "Pokédex entries, data, training, breeding, sprites and more",
+    "locationsShowMore": "Show all {n} locations",
+    "neighborsLabelEnd": "Previous and next Pokémon (end of page)"
   },
   "type": {
     "normal": "Normal",
@@ -1127,7 +1134,6 @@
   "shareImage": {
     "title": "Image to share",
     "button": "Image",
-    "link": "Link",
     "error": "Could not create the image.",
     "downloaded": "Image downloaded.",
     "teamTitle": "My team",

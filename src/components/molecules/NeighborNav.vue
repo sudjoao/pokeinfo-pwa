@@ -13,6 +13,8 @@ export interface NeighborLink {
 defineProps<{
   previous: NeighborLink | null
   next: NeighborLink | null
+  /** Rótulo da navegação; a ficha repete os vizinhos no fim e cada <nav> precisa do seu nome. */
+  label?: string
 }>()
 
 const emit = defineEmits<{ select: [id: number] }>()
@@ -21,7 +23,10 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <nav class="d-flex justify-space-between align-center" :aria-label="t('detail.neighborsLabel')">
+  <nav
+    class="d-flex justify-space-between align-center"
+    :aria-label="label ?? t('detail.neighborsLabel')"
+  >
     <v-btn
       v-if="previous"
       variant="text"

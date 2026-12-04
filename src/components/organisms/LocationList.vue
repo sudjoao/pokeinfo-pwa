@@ -25,10 +25,24 @@ watch(
   () => (showAll.value = false),
 )
 
+/**
+ * No jogo da URL, os primeiros locais e um botão para o resto: a lista chega a 15+ linhas (raides,
+ * Wild Area) e, logo depois da evolução, empurrava stats e golpes para longe.
+ */
+const PREVIEW = 5
+const expanded = ref(false)
+watch(
+  () => [props.game?.slug, props.encounters] as const,
+  () => (expanded.value = false),
+)
+
 const groups = computed(() => (props.encounters ? groupEncountersByGame(props.encounters) : []))
 const filtering = computed(() => props.game !== null && !showAll.value)
 const gameLocations = computed(() =>
   props.game ? (props.encounters?.[props.game.slug] ?? []) : [],
+)
+const visibleLocations = computed(() =>
+  expanded.value ? gameLocations.value : gameLocations.value.slice(0, PREVIEW),
 )
 
 /** Painel aberto na visão geral: o jogo da URL, se ele tiver locais. */
@@ -96,14 +110,30 @@ const missingGames = computed(() =>
         <p v-else-if="!gameLocations.length" class="text-body-medium opacity-70 mb-0">
           {{ t('detail.locationsNoneInGame', { game: game.title }) }}
         </p>
-        <ul v-else class="location-list">
-          <LocationRow
-            v-for="location in gameLocations"
-            :key="location.area"
-            :location="location"
-            :game="game"
-          />
-        </ul>
+        <template v-else>
+          <ul class="location-list">
+            <LocationRow
+              v-for="location in visibleLocations"
+              :key="location.area"
+              :location="location"
+              :game="game"
+            />
+          </ul>
+          <v-btn
+            v-if="gameLocations.length > PREVIEW"
+            variant="text"
+            color="primary"
+            class="text-none mt-1 px-2"
+            :aria-expanded="expanded"
+            @click="expanded = !expanded"
+          >
+            {{
+              expanded
+                ? t('common.less')
+                : t('detail.locationsShowMore', { n: gameLocations.length })
+            }}
+          </v-btn>
+        </template>
       </template>
 
       <!-- Todos os jogos, um painel por jogo -->

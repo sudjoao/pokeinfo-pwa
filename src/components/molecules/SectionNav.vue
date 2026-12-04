@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { prefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 
 export interface PageSection {
   /** `id` do elemento da seção (vira `#id` na URL). */
@@ -12,7 +14,7 @@ export interface PageSection {
  * na horizontal e fica grudada sob o cabeçalho. Cada chip é um link `#id`, então a seção também
  * pode ser compartilhada na URL; a view faz a rolagem e marca a seção visível.
  */
-defineProps<{
+const props = defineProps<{
   sections: readonly PageSection[]
   /** Seção visível no momento. */
   active?: string | null
@@ -21,6 +23,34 @@ defineProps<{
 const emit = defineEmits<{ select: [id: string] }>()
 
 const { t } = useI18n()
+
+const list = useTemplateRef<HTMLElement>('list')
+
+/**
+ * A seção marcada vai acompanhando a rolagem: o chip dela precisa estar à vista na linha (os do fim
+ * ficavam cortados na borda). Rola só a linha, por `scrollTo`: um `scrollIntoView` aqui
+ * interromperia a rolagem suave da página que o toque num chip começou.
+ */
+watch(
+  () => props.active,
+  (id) =>
+    nextTick(() => {
+      const row = list.value
+      const chip = id ? row?.querySelector<HTMLElement>(`[href="#${id}"]`) : null
+      if (!row || !chip) return
+      const start = chip.offsetLeft - row.offsetLeft
+      const end = start + chip.offsetWidth
+      const margin = 24
+      let left: number | null = null
+      if (start - margin < row.scrollLeft) left = start - margin
+      else if (end + margin > row.scrollLeft + row.clientWidth) {
+        left = end + margin - row.clientWidth
+      }
+      if (left !== null) {
+        row.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      }
+    }),
+)
 
 function onClick(event: MouseEvent, id: string): void {
   // Sem modificador: a view rola até a seção e põe o hash na URL (o link normal recarregaria a
@@ -33,12 +63,12 @@ function onClick(event: MouseEvent, id: string): void {
 
 <template>
   <nav class="section-nav" :aria-label="t('detail.sectionsLabel')">
-    <ul class="section-nav__list">
+    <ul ref="list" class="section-nav__list">
       <li v-for="section in sections" :key="section.id">
         <a
           :href="`#${section.id}`"
           class="section-nav__link v-chip v-chip--label v-chip--size-small text-label-large"
-          :class="{ 'section-nav__link--active': section.id === active }"
+          :class="{ 'section-nav__link--active bg-primary-safe': section.id === active }"
           :aria-current="section.id === active ? 'location' : undefined"
           @click="onClick($event, section.id)"
         >

@@ -252,3 +252,11 @@ body {
 .v-theme--dark .text-primary-safe {
   color: #fca5a5 !important;
 }
+
+/*
+ * Fundo na cor primária com texto branco (chip de seção ativo, botões marcados da ficha). No tema
+ * escuro, branco sobre o primário (#ef4444) dá 3,76:1; este vermelho mais fechado passa de 6:1.
+ */
+.v-theme--dark .bg-primary-safe {
+  background-color: #b91c1c !important;
+}

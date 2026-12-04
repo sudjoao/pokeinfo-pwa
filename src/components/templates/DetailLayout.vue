@@ -13,6 +13,8 @@ const props = withDefaults(
      * (senão o leitor anuncia "PokeInfo" e não percebe a troca para o nome do Pokémon).
      */
     ready?: boolean
+    /** Esconde o título do cabeçalho só na tela (ver AppHeader). */
+    titleHidden?: boolean
   }>(),
   { ready: true },
 )
@@ -31,7 +33,13 @@ usePageFocus(
     App.vue consiga animar: um componente com múltiplas raízes (Fragment) não é animável.
   -->
   <div ref="root" class="detail-layout-root">
-    <AppHeader :title="title" back :extension-height="extensionHeight" @back="emit('back')">
+    <AppHeader
+      :title="title"
+      back
+      :title-hidden="titleHidden"
+      :extension-height="extensionHeight"
+      @back="emit('back')"
+    >
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>

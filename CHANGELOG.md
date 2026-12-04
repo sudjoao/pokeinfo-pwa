@@ -7,6 +7,32 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- Ficha do Pokémon: nova ordem, pensada para quem está jogando. Depois do hero vêm formas,
+  fraquezas, evolução, onde encontrar, stats e habilidades e golpes. Pokédex, dados, treino,
+  reprodução, itens, mudanças entre gerações, sprites e a caçada de shiny ficam em "Mais detalhes",
+  recolhido (o app lembra se você deixou aberto). A página ficou com cerca de metade da altura no
+  celular. Uma caçada de shiny em andamento continua à vista.
+- Ficha: Capturado, No time e Favorito viraram botões com texto logo abaixo dos tipos. Antes
+  eram ícones soltos no cabeçalho e no artwork. Compartilhar link, imagem e Comparar foram para o
+  menu ⋯ do cabeçalho.
+- Ficha: o nome aparece no cabeçalho só quando o do hero sai da tela (antes aparecia duas vezes).
+- Ficha: no computador, o hero acompanha a rolagem enquanto fraquezas, stats e habilidades
+  descem ao lado.
+- Evolução: no celular, a cadeia sem ramificação cabe numa linha (Charmander → Charmeleon →
+  Charizard). As ramificadas, como a do Eevee, viram uma grade de três por linha. Os métodos de
+  outros jogos abrem num menu "+N".
+- Onde encontrar: mostra os 5 primeiros locais do jogo e um botão para ver todos.
+- Chips de seção: cobrem a página toda (com "Mais") e o chip da seção atual rola até ficar visível.
+
+### Corrigido
+
+- Tema escuro: o chip de seção ativo e os botões marcados da ficha ganharam um vermelho mais
+  escuro; o texto branco passa no contraste mínimo.
+- Leitor de tela: a navegação anterior/próximo do fim da ficha tem nome próprio (eram duas
+  navegações com o mesmo nome).
+
 ## [1.20.0] - 2026-12-04
 
 ### Alterado

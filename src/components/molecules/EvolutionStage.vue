@@ -20,6 +20,8 @@ const props = defineProps<{
   isBaby?: boolean
   /** Profundidade na cadeia (0 = base); espaça a entrada de cada estágio em cascata. */
   depth?: number
+  /** Estágio menor (celular): a cadeia cabe numa linha, com artwork e chips menores. */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{ select: [id: number] }>()
@@ -33,7 +35,8 @@ const enterDelay = computed(() => `${(props.depth ?? 0) * 90}ms`)
 <template>
   <!-- `link` só dá o visual de clicável; o clique e o foco ficam no botão do nome (stretched). -->
   <v-card
-    class="evolution-stage stretched-host text-center pa-2"
+    class="evolution-stage stretched-host text-center"
+    :class="compact ? 'evolution-stage--compact pa-1' : 'pa-2'"
     :style="{ '--evo-delay': enterDelay }"
     :variant="current ? 'tonal' : 'outlined'"
     :color="current ? 'primary' : undefined"
@@ -42,9 +45,9 @@ const enterDelay = computed(() => `${(props.depth ?? 0) * 90}ms`)
     :aria-current="current ? 'page' : undefined"
   >
     <span v-if="current" class="evolution-stage__ring" aria-hidden="true" />
-    <PokemonArtwork :id="speciesId" alt="" :size="96" />
+    <PokemonArtwork :id="speciesId" alt="" :size="compact ? 64 : 96" />
     <DexNumber :id="dexNumber ?? speciesId" />
-    <div class="text-title-small">
+    <div class="evolution-stage__name" :class="compact ? 'text-label-medium' : 'text-title-small'">
       <span v-if="current">{{ label }}</span>
       <button v-else type="button" class="stretched-action" @click="emit('select', speciesId)">
         {{ label }}
@@ -52,7 +55,12 @@ const enterDelay = computed(() => `${(props.depth ?? 0) * 90}ms`)
     </div>
     <div v-if="isBaby" class="text-label-small opacity-70">{{ t('detail.baby') }}</div>
     <div class="d-flex flex-wrap justify-center ga-1 mt-1">
-      <TypeChip v-for="type in summary?.types ?? []" :key="type" :type="type" />
+      <TypeChip
+        v-for="type in summary?.types ?? []"
+        :key="type"
+        :type="type"
+        :size="compact ? 'x-small' : undefined"
+      />
     </div>
   </v-card>
 </template>
@@ -62,6 +70,24 @@ const enterDelay = computed(() => `${(props.depth ?? 0) * 90}ms`)
   width: 150px;
   flex: 0 0 auto;
   animation: evo-stage-in 0.5s var(--evo-delay, 0s) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Divide a largura da linha com os outros estágios (ver EvolutionChain). */
+.evolution-stage--compact {
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.evolution-stage--compact {
+  padding-inline: 2px !important;
+}
+
+/* Sem o espaçamento entre letras do label: "Charmander" cabe inteiro em ~70 px. */
+.evolution-stage--compact .evolution-stage__name {
+  overflow-wrap: anywhere;
+  letter-spacing: 0 !important;
+  line-height: 1.2;
 }
 
 @keyframes evo-stage-in {

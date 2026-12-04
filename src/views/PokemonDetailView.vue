@@ -15,11 +15,11 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
+  mdiChevronDown,
   mdiCompareHorizontal,
+  mdiDotsVertical,
   mdiImageOutline,
   mdiLinkVariant,
-  mdiShareVariant,
-  mdiSwordCross,
 } from '@mdi/js'
 import { usePokemonDetail, type NeighborEntry } from '@/composables/usePokemonDetail'
 import { useCry } from '@/composables/useCry'
@@ -49,6 +49,7 @@ import { useTeam } from '@/composables/useTeam'
 import { useShortcut } from '@/composables/useShortcut'
 import { prefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { shareLink } from '@/composables/useShare'
+import { readStorage, writeStorage } from '@/utils/storage'
 import DetailLayout from '@/components/templates/DetailLayout.vue'
 import AppNotice from '@/components/molecules/AppNotice.vue'
 import BackToTop from '@/components/atoms/BackToTop.vue'
@@ -291,6 +292,20 @@ const hunt = computed(() =>
     : null,
 )
 
+/**
+ * Caçada em andamento (contador acima de zero ao abrir a ficha) fica à vista, antes dos golpes; sem
+ * caçada, o card vai para "Mais detalhes". Decidido ao abrir cada Pokémon, não a cada toque: o card
+ * não pode pular de lugar no primeiro "+1".
+ */
+const huntPinned = ref(false)
+watch(
+  () => detail.value?.id,
+  () => {
+    huntPinned.value = (hunt.value?.count ?? 0) > 0
+  },
+  { immediate: true },
+)
+
 function updateHunt(change: { count?: number; charm?: boolean; masuda?: boolean }): void {
   const target = shinyContext.value
   if (target) hunts.update(target.game.slug, target.speciesId, change)
@@ -327,10 +342,21 @@ useShortcut(['ArrowLeft', 'ArrowRight'], (event) => {
 const notice = ref<string | null>(null)
 
 /*
- * Atalhos para as seções (chips grudados sob o cabeçalho); a lista é curta de propósito. A rolagem
- * para abaixo do cabeçalho e dos chips pelo scroll-padding-top do <html> (main.css).
+ * Atalhos para as seções (chips grudados sob o cabeçalho), na ordem da página: o que se consulta
+ * durante o jogo primeiro, e o resto em "Mais detalhes". A rolagem para abaixo do cabeçalho e dos
+ * chips pelo scroll-padding-top do <html> (main.css).
  */
-const SECTION_IDS = ['defenses', 'about', 'stats', 'evolution', 'moves', 'locations'] as const
+const SECTION_IDS = ['defenses', 'evolution', 'locations', 'stats', 'moves', 'more'] as const
+/** Seções dentro de "Mais detalhes": um link antigo com `#about` abre o bloco antes de rolar. */
+const MORE_IDS = ['about', 'training', 'breeding'] as const
+
+/**
+ * "Mais detalhes" (Pokédex, dados, treino, reprodução, sprites…) começa recolhido; quem abre uma
+ * vez costuma querer ver sempre, então o estado fica salvo no aparelho.
+ */
+const MORE_KEY = 'pokeinfo:detail-more:v1'
+const moreOpen = ref(readStorage<boolean>(MORE_KEY) === true)
+watch(moreOpen, (open) => writeStorage(MORE_KEY, open))
 const sections = computed<PageSection[]>(() =>
   SECTION_IDS.map((id) => ({ id, label: t(`detail.sections.${id}`) })),
 )
@@ -371,6 +397,8 @@ function watchSections(): void {
 function goToSection(id: string): void {
   const el = document.getElementById(id)
   if (!el) return
+  // O atalho para "Mais" abre o bloco: só o título dele não ajuda.
+  if (id === 'more') moreOpen.value = true
   router.replace({ query: route.query, hash: `#${id}` })
   el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   activeSection.value = id
@@ -385,9 +413,12 @@ watch(
     nextTick(() => {
       watchSections()
       const hash = route.hash.slice(1)
-      if (hash && SECTION_IDS.includes(hash as (typeof SECTION_IDS)[number])) {
-        document.getElementById(hash)?.scrollIntoView({ block: 'start' })
-        activeSection.value = hash
+      const inMore = MORE_IDS.includes(hash as (typeof MORE_IDS)[number])
+      if (inMore) moreOpen.value = true
+      if (hash && (inMore || SECTION_IDS.includes(hash as (typeof SECTION_IDS)[number]))) {
+        // Abrir "Mais detalhes" monta os cards dele: espera o próximo render para achar a seção.
+        nextTick(() => document.getElementById(hash)?.scrollIntoView({ block: 'start' }))
+        activeSection.value = inMore ? 'more' : hash
       }
     })
   },
@@ -395,6 +426,30 @@ watch(
 )
 onActivated(() => nextTick(watchSections))
 onBeforeUnmount(() => sectionObserver?.disconnect())
+
+/**
+ * O nome do Pokémon já está no hero: o cabeçalho só mostra o título quando o nome do hero sai da
+ * tela (rolando para baixo), em vez de repetir o nome duas vezes no topo.
+ */
+const heroRef = useTemplateRef<HTMLElement>('hero')
+const heroNameVisible = ref(false)
+let heroObserver: IntersectionObserver | null = null
+watch(heroRef, (el) => {
+  heroObserver?.disconnect()
+  heroObserver = null
+  heroNameVisible.value = false
+  const name = el?.querySelector('h2')
+  if (!name || typeof IntersectionObserver === 'undefined') return
+  heroObserver = new IntersectionObserver(
+    ([entry]) => {
+      heroNameVisible.value = entry?.isIntersecting ?? false
+    },
+    // A faixa do cabeçalho (64 px + área segura, aproximada) conta como fora da tela.
+    { rootMargin: '-72px 0px 0px 0px' },
+  )
+  heroObserver.observe(name)
+})
+onBeforeUnmount(() => heroObserver?.disconnect())
 
 /** Time do jogo da URL (um por jogo, salvo no aparelho): o botão do cabeçalho põe e tira a forma aberta. */
 const team = useTeam(() => context.value?.game)
@@ -454,16 +509,22 @@ async function sendShareImage(): Promise<void> {
 </script>
 
 <template>
-  <DetailLayout :title="title" :ready="status !== 'loading'" @back="goBack">
+  <DetailLayout
+    :title="title"
+    :ready="status !== 'loading'"
+    :title-hidden="heroNameVisible"
+    @back="goBack"
+  >
     <template #actions>
+      <!-- Capturado, time e favorito ficam no hero; aqui, o que leva para fora da ficha. -->
       <v-menu v-if="detail" location="bottom end">
         <template #activator="{ props: menuProps }">
-          <v-btn v-bind="menuProps" :icon="mdiShareVariant" :aria-label="t('common.share')" />
+          <v-btn v-bind="menuProps" :icon="mdiDotsVertical" :aria-label="t('detail.moreActions')" />
         </template>
         <v-list density="compact">
           <v-list-item
             :prepend-icon="mdiLinkVariant"
-            :title="t('shareImage.link')"
+            :title="t('detail.shareLink')"
             @click="share"
           />
           <v-list-item
@@ -472,25 +533,16 @@ async function sendShareImage(): Promise<void> {
             aria-haspopup="dialog"
             @click="openShareImage"
           />
+          <v-list-item
+            :prepend-icon="mdiCompareHorizontal"
+            :title="t('compare.withThis')"
+            :to="{
+              name: 'compare',
+              query: { ids: String(detail.id), ...gameContextQuery(context) },
+            }"
+          />
         </v-list>
       </v-menu>
-      <v-btn
-        v-if="detail && context"
-        :icon="mdiSwordCross"
-        :variant="inTeam ? 'flat' : 'text'"
-        :color="inTeam ? 'primary' : undefined"
-        :aria-pressed="inTeam"
-        :aria-label="
-          t(inTeam ? 'team.removeFromDetail' : 'team.addFromDetail', { game: context.game.title })
-        "
-        @click="toggleTeam"
-      />
-      <v-btn
-        v-if="detail"
-        :icon="mdiCompareHorizontal"
-        :aria-label="t('compare.withThis')"
-        :to="{ name: 'compare', query: { ids: String(detail.id), ...gameContextQuery(context) } }"
-      />
     </template>
 
     <div ref="swipeArea">
@@ -522,103 +574,69 @@ async function sendShareImage(): Promise<void> {
           @select="goToSection"
         />
 
-        <v-row>
-          <v-col cols="12" md="5">
-            <PokemonHero
-              :pokemon="detail"
-              :name="displayName"
-              :species="species"
-              :regional="regional"
-              :caught="caught"
-              :exclusive-to="exclusiveTo"
-              :show-cry="cry.supported"
-              :cry-playing="cry.playing.value"
-              :shiny="shiny"
-              :favorite="favorite"
-              @toggle-favorite="favorites.toggle(detail.id)"
-              @play-cry="cry.listen(detail.id, detail.cryUrl ?? undefined)"
-              @toggle-caught="toggleCaught"
-              @toggle-shiny="shiny = !shiny"
-            />
-            <!-- As formas (regional, Gigantamax…) são navegação: ficam junto do hero, não no fim da página. -->
+        <!--
+          Celular: uma coluna, na ordem do que se consulta durante o jogo (o `order` de cada bloco;
+          as colunas viram `display: contents`). Desktop: hero e formas à esquerda, fraquezas e
+          stats à direita, e o resto em largura total.
+        -->
+        <div class="detail-grid">
+          <div class="detail-grid__col">
+            <div ref="hero" class="detail-block detail-block--hero">
+              <PokemonHero
+                :pokemon="detail"
+                :name="displayName"
+                :species="species"
+                :regional="regional"
+                :caught="caught"
+                :in-team="context ? inTeam : undefined"
+                :game-title="context?.game.title"
+                :exclusive-to="exclusiveTo"
+                :show-cry="cry.supported"
+                :cry-playing="cry.playing.value"
+                :shiny="shiny"
+                :favorite="favorite"
+                @toggle-favorite="favorites.toggle(detail.id)"
+                @play-cry="cry.listen(detail.id, detail.cryUrl ?? undefined)"
+                @toggle-caught="toggleCaught"
+                @toggle-team="toggleTeam"
+                @toggle-shiny="shiny = !shiny"
+              />
+            </div>
+            <!-- As formas (regional, Gigantamax…) são navegação: ficam junto do hero. -->
             <VarietyChips
               v-if="showVarieties && species"
-              class="mt-4"
+              class="detail-block detail-block--forms"
               :varieties="formVarieties"
               :species-name="species.name"
               :current-id="detail.id"
               @select="goTo"
             />
+          </div>
+
+          <div class="detail-grid__col">
             <TypeDefenses
               id="defenses"
-              class="mt-4 detail-section"
+              class="detail-section detail-block detail-block--defenses"
               :pokemon-id="detail.id"
               :types="detail.types"
               :abilities="detail.abilities"
               :generation="context?.game.generation"
               :game-title="context?.game.title"
             />
-          </v-col>
-
-          <v-col cols="12" md="7" class="d-flex flex-column ga-4">
-            <v-card v-if="speciesStatus === 'loading'">
-              <v-skeleton-loader aria-hidden="true" type="paragraph" />
-            </v-card>
-            <PokedexCard
-              v-else-if="species"
-              :texts="species.pokedexTexts"
-              :game="context?.game ?? null"
-            />
-
-            <AboutGrid id="about" class="detail-section" :pokemon="detail" :species="species" />
-            <AbilityList :abilities="detail.abilities" @open="ability.show" />
             <StatsList
               id="stats"
-              class="detail-section"
+              class="detail-section detail-block detail-block--stats"
               :stats="detail.stats"
               :pokemon-id="detail.id"
             />
-          </v-col>
+            <AbilityList
+              class="detail-block detail-block--abilities"
+              :abilities="detail.abilities"
+              @open="ability.show"
+            />
+          </div>
 
-          <v-col cols="12" md="6">
-            <TrainingCard
-              :pokemon="detail"
-              :species="species"
-              :generation="context?.game.generation"
-              class="fill-height"
-              @open-capture="captureOpen = true"
-            />
-          </v-col>
-          <v-col v-if="species" cols="12" md="6">
-            <BreedingCard
-              :species="species"
-              class="fill-height"
-              @open-compatible="egg.show(species)"
-            />
-          </v-col>
-
-          <v-col v-if="detail.heldItems.length" cols="12" md="6">
-            <HeldItemsCard
-              :items="detail.heldItems"
-              :game="context?.game ?? null"
-              class="fill-height"
-            />
-          </v-col>
-          <v-col
-            v-if="detail.pastTypes.length || detail.pastAbilities.length || detail.pastStats.length"
-            cols="12"
-            md="6"
-          >
-            <GenerationChangesCard
-              :past-types="detail.pastTypes"
-              :past-abilities="detail.pastAbilities"
-              :past-stats="detail.pastStats"
-              :stats="detail.stats"
-              class="fill-height"
-            />
-          </v-col>
-
-          <v-col id="evolution" cols="12" class="detail-section">
+          <div id="evolution" class="detail-section detail-block detail-block--evolution">
             <v-card v-if="chainStatus === 'loading'">
               <v-card-title tag="h2" class="text-title-medium">{{
                 t('detail.evolution')
@@ -644,50 +662,18 @@ async function sendShareImage(): Promise<void> {
               :current-species-id="detail.speciesId"
               @select="goTo"
             />
-          </v-col>
-
-          <v-col v-if="megaLine" cols="12">
             <MegaEvolutionCard
+              v-if="megaLine"
+              class="mt-4"
               :line="megaLine"
               :summaries="megaSummaries"
               :current-id="detail.id"
               :species-id="detail.speciesId"
               @select="goTo"
             />
-          </v-col>
+          </div>
 
-          <v-col v-if="detail.sprites.length" cols="12">
-            <SpritesCard
-              :key="detail.id"
-              :sprites="detail.sprites"
-              :game="context?.game ?? null"
-              :shiny="shiny"
-            />
-          </v-col>
-
-          <v-col v-if="shinyContext" cols="12" md="6">
-            <ShinyHuntCard
-              :game-title="shinyContext.game.title"
-              :generation="shinyContext.game.generation"
-              :caught="shinyCaught.isCaught(shinyContext.game.slug, shinyContext.speciesId)"
-              :hunt="hunt"
-              @toggle-caught="shinyCaught.toggle(shinyContext.game.slug, shinyContext.speciesId)"
-              @count="updateHunt({ count: (hunt?.count ?? 0) + $event })"
-              @set-charm="updateHunt({ charm: $event })"
-              @set-masuda="updateHunt({ masuda: $event })"
-              @reset="resetHunt"
-            />
-          </v-col>
-
-          <v-col id="moves" cols="12" class="detail-section">
-            <MovesCard
-              :moves="detail.moves"
-              :types="detail.types"
-              :version-group="context?.game.slug ?? null"
-            />
-          </v-col>
-
-          <v-col id="locations" cols="12" class="detail-section">
+          <div id="locations" class="detail-section detail-block detail-block--locations">
             <LocationList
               v-intersect="{ handler: onLocationsNear, options: { rootMargin: '400px 0px' } }"
               :encounters="encounters"
@@ -695,13 +681,147 @@ async function sendShareImage(): Promise<void> {
               :game="context?.game ?? null"
               @retry="retry"
             />
-          </v-col>
-        </v-row>
+          </div>
+
+          <!-- Caçada em andamento: à vista (sem caçada, o card fica em "Mais detalhes"). -->
+          <ShinyHuntCard
+            v-if="shinyContext && huntPinned"
+            class="detail-block detail-block--hunt"
+            :game-title="shinyContext.game.title"
+            :generation="shinyContext.game.generation"
+            :caught="shinyCaught.isCaught(shinyContext.game.slug, shinyContext.speciesId)"
+            :hunt="hunt"
+            @toggle-caught="shinyCaught.toggle(shinyContext.game.slug, shinyContext.speciesId)"
+            @count="updateHunt({ count: (hunt?.count ?? 0) + $event })"
+            @set-charm="updateHunt({ charm: $event })"
+            @set-masuda="updateHunt({ masuda: $event })"
+            @reset="resetHunt"
+          />
+
+          <div id="moves" class="detail-section detail-block detail-block--moves">
+            <MovesCard
+              :moves="detail.moves"
+              :types="detail.types"
+              :version-group="context?.game.slug ?? null"
+            />
+          </div>
+
+          <section
+            id="more"
+            class="detail-section detail-block detail-block--more"
+            aria-labelledby="detail-more-title"
+          >
+            <h2 id="detail-more-title" class="detail-more__heading">
+              <button
+                type="button"
+                class="detail-more__toggle"
+                :aria-expanded="moreOpen"
+                aria-controls="detail-more-body"
+                @click="moreOpen = !moreOpen"
+              >
+                <span class="d-flex flex-column align-start text-start">
+                  <span class="text-title-medium">{{ t('detail.moreTitle') }}</span>
+                  <span class="text-body-small opacity-70">{{ t('detail.moreSummary') }}</span>
+                </span>
+                <v-icon
+                  :icon="mdiChevronDown"
+                  class="detail-more__chevron"
+                  :class="{ 'detail-more__chevron--open': moreOpen }"
+                />
+              </button>
+            </h2>
+            <!-- Recolhido não monta nada: sprites, itens e mudanças são chunks à parte. -->
+            <v-row v-if="moreOpen" id="detail-more-body" class="mt-1">
+              <v-col v-if="species || speciesStatus === 'loading'" cols="12" md="6">
+                <v-card v-if="speciesStatus === 'loading'">
+                  <v-skeleton-loader aria-hidden="true" type="paragraph" />
+                </v-card>
+                <PokedexCard
+                  v-else-if="species"
+                  class="fill-height"
+                  :texts="species.pokedexTexts"
+                  :game="context?.game ?? null"
+                />
+              </v-col>
+              <v-col cols="12" md="6">
+                <AboutGrid
+                  id="about"
+                  class="detail-section fill-height"
+                  :pokemon="detail"
+                  :species="species"
+                />
+              </v-col>
+              <v-col id="training" class="detail-section" cols="12" md="6">
+                <TrainingCard
+                  :pokemon="detail"
+                  :species="species"
+                  :generation="context?.game.generation"
+                  class="fill-height"
+                  @open-capture="captureOpen = true"
+                />
+              </v-col>
+              <v-col v-if="species" id="breeding" class="detail-section" cols="12" md="6">
+                <BreedingCard
+                  :species="species"
+                  class="fill-height"
+                  @open-compatible="egg.show(species)"
+                />
+              </v-col>
+              <v-col v-if="detail.heldItems.length" cols="12" md="6">
+                <HeldItemsCard
+                  :items="detail.heldItems"
+                  :game="context?.game ?? null"
+                  class="fill-height"
+                />
+              </v-col>
+              <v-col
+                v-if="
+                  detail.pastTypes.length || detail.pastAbilities.length || detail.pastStats.length
+                "
+                cols="12"
+                md="6"
+              >
+                <GenerationChangesCard
+                  :past-types="detail.pastTypes"
+                  :past-abilities="detail.pastAbilities"
+                  :past-stats="detail.pastStats"
+                  :stats="detail.stats"
+                  class="fill-height"
+                />
+              </v-col>
+              <v-col v-if="shinyContext && !huntPinned" cols="12" md="6">
+                <ShinyHuntCard
+                  class="fill-height"
+                  :game-title="shinyContext.game.title"
+                  :generation="shinyContext.game.generation"
+                  :caught="shinyCaught.isCaught(shinyContext.game.slug, shinyContext.speciesId)"
+                  :hunt="hunt"
+                  @toggle-caught="
+                    shinyCaught.toggle(shinyContext.game.slug, shinyContext.speciesId)
+                  "
+                  @count="updateHunt({ count: (hunt?.count ?? 0) + $event })"
+                  @set-charm="updateHunt({ charm: $event })"
+                  @set-masuda="updateHunt({ masuda: $event })"
+                  @reset="resetHunt"
+                />
+              </v-col>
+              <v-col v-if="detail.sprites.length" cols="12">
+                <SpritesCard
+                  :key="detail.id"
+                  :sprites="detail.sprites"
+                  :game="context?.game ?? null"
+                  :shiny="shiny"
+                />
+              </v-col>
+            </v-row>
+          </section>
+        </div>
 
         <!-- A página é longa (golpes, locais): os vizinhos de novo no fim, para seguir sem voltar ao topo. -->
         <NeighborNav
           v-if="previousLink || nextLink"
           class="mt-4"
+          :label="t('detail.neighborsLabelEnd')"
           :previous="previousLink"
           :next="nextLink"
           @select="goTo"
@@ -754,3 +874,116 @@ async function sendShareImage(): Promise<void> {
     />
   </DetailLayout>
 </template>
+
+<style scoped>
+/*
+ * Celular: uma coluna; as duas colunas do desktop viram `display: contents`, e cada bloco vai para
+ * o seu lugar pelo `order` (hero, formas, fraquezas, evolução, locais, stats, habilidades, caçada,
+ * golpes, mais).
+ */
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-grid__col {
+  display: contents;
+}
+
+.detail-block--hero {
+  order: 1;
+}
+.detail-block--forms {
+  order: 2;
+}
+.detail-block--defenses {
+  order: 3;
+}
+.detail-block--evolution {
+  order: 4;
+}
+.detail-block--locations {
+  order: 5;
+}
+.detail-block--stats {
+  order: 6;
+}
+.detail-block--abilities {
+  order: 7;
+}
+.detail-block--hunt {
+  order: 8;
+}
+.detail-block--moves {
+  order: 9;
+}
+.detail-block--more {
+  order: 10;
+}
+
+/* Desktop: hero e formas à esquerda, fraquezas/stats/habilidades à direita; o resto embaixo. */
+@media (min-width: 960px) {
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+
+  .detail-grid__col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .detail-grid > .detail-block {
+    grid-column: 1 / -1;
+  }
+
+  /* O hero acompanha a rolagem enquanto fraquezas, stats e habilidades descem ao lado. */
+  .detail-grid__col:first-child {
+    position: sticky;
+    top: calc(var(--v-layout-top, 0px) + var(--safe-top) + 60px);
+  }
+}
+
+.detail-more__heading {
+  margin: 0;
+  font: inherit;
+}
+
+/* Cabeçalho de "Mais detalhes": a linha inteira é o botão (alvo grande, com o resumo do conteúdo). */
+.detail-more__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.detail-more__toggle:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.detail-more__chevron {
+  flex: 0 0 auto;
+  transition: rotate 0.2s ease;
+}
+
+.detail-more__chevron--open {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-more__chevron {
+    transition: none;
+  }
+}
+</style>
