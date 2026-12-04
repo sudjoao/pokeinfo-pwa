@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.19.0] - 2026-12-04
+
 ### Alterado
 
 - Pokédex: o jogo escolhido aparece no topo, no lugar do nome do app, e é ali que se troca de
@@ -833,7 +835,8 @@ Primeira versão estável da Pokédex em formato de PWA, consumindo a [PokéAPI]
 - As marcações de captura ficam só no aparelho, sem sincronização entre dispositivos.
 - Os gritos vêm só em `.ogg`; em navegadores sem suporte o botão de som não aparece.
 
-[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.2...HEAD
+[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.2...v1.19.0
 [1.18.2]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.1...v1.18.2
 [1.18.1]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.17.0...v1.18.0
