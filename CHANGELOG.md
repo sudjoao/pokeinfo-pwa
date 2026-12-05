@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [1.22.0] - 2026-12-05
+
 ### Adicionado
 
 - Onde encontrar: locais de Brilliant Diamond / Shining Pearl, Legends: Arceus, Scarlet / Violet
@@ -896,7 +898,8 @@ Primeira versão estável da Pokédex em formato de PWA, consumindo a [PokéAPI]
 - As marcações de captura ficam só no aparelho, sem sincronização entre dispositivos.
 - Os gritos vêm só em `.ogg`; em navegadores sem suporte o botão de som não aparece.
 
-[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.21.0...HEAD
+[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.18.2...v1.19.0
