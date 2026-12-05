@@ -7,6 +7,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Onde encontrar: locais de Brilliant Diamond / Shining Pearl, Legends: Arceus, Scarlet / Violet
+  (com The Hidden Treasure of Area Zero) e Legends: Z-A (com Mega Dimension). A PokéAPI não tem
+  esses jogos; os locais vêm da Bulbapedia, em inglês, com selos de versão ("Só Scarlet"), de DLC e
+  de "Fora da natureza" (troca, HOME, evento), e um link para a página do Pokémon na wiki.
+
+### Corrigido
+
+- Onde encontrar: em Scarlet/Violet e nos outros jogos sem dados da PokéAPI, a ficha dizia que a
+  PokéAPI "ainda não tinha locais", o que parecia dizer que o Pokémon não estava no jogo. Agora
+  mostra os locais, ou "Não está disponível em …" quando ele de fato não aparece.
+
 ## [1.21.0] - 2026-12-04
 
 ### Alterado

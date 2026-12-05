@@ -10,6 +10,7 @@ script tem dependências (Node 22.18+ ou 24, que já remove os tipos ao importar
 | `gen-dex-index.mjs` | `src/data/generated/dexIndex.ts` (índice id + nome e tipos de cada Pokémon/forma, ~9 KB gz) | PokéAPI REST (`/pokemon` e os 18 `/type`) | Pokémon ou formas novas; tem `--check` |
 | `gen-megas.mjs` | `src/data/generated/megas.ts` (megas pelo grupo de versões em que estrearam; diz em quais jogos cada uma existe) | PokéAPI REST (`/pokemon-form`, ~100 requisições) | Megas novas (jogo ou DLC); tem `--check` |
 | `gen-routes.mjs` | `src/data/routes.ts` (locais com encontro por jogo) | PokéAPI REST (~1700 requisições, alguns minutos) | Jogo novo com `hasEncounterData`, ou dado novo na PokéAPI |
+| `gen-locations.mjs` | `src/data/generated/locations/` (locais de BDSP, Legends: Arceus, SV e Z-A por espécie, em arquivos de 128 espécies, e `pages.ts` com os títulos da wiki que não saem do slug) | Bulbapedia, seção "Game locations" de cada espécie (~22 requisições de 50 páginas) + PokéAPI (`/pokemon-species`, para os slugs) | Pokémon, jogo ou DLC nova, ou correção na Bulbapedia; tem `--check` |
 | `gen-trainers.mjs` | `src/data/generated/trainers/*.ts` (líderes, Elite 4 e campeão de cada jogo, com times e revanches) | Bulbapedia, API MediaWiki (~120 páginas, uma por vez, ~2 min) | Jogo novo ou correção na Bulbapedia; tem `--check` |
 
 ```sh
@@ -23,6 +24,8 @@ node scripts/gen-reference-data.mjs           # reescreve learnsets, itens, natu
 node scripts/gen-routes.mjs --check   # só compara com o arquivo atual
 node scripts/gen-routes.mjs           # reescreve src/data/routes.ts
 npx prettier --write src/data/routes.ts
+node scripts/gen-locations.mjs --check --cache /tmp/bulbapedia-species   # só compara
+node scripts/gen-locations.mjs --cache /tmp/bulbapedia-species           # reescreve os locais
 node scripts/gen-trainers.mjs --check --cache /tmp/bulbapedia   # só compara (guarda as páginas)
 node scripts/gen-trainers.mjs --cache /tmp/bulbapedia           # reescreve os times
 ```
@@ -38,6 +41,13 @@ de exibição, Multi Battles e o modo Challenge de Black 2/White 2 (vale o Norma
 e itens são conferidos com os arquivos gerados da PokéAPI; o script avisa o que não reconhecer.
 Em 2026-10-30 a API da Bulbapedia voltou a responder a scripts; se voltar o 403 do Cloudflare,
 rode com `--cache` apontando para uma pasta com o wikitext salvo à mão (`{página}.txt`).
+
+`gen-locations.mjs` lê as linhas `{{Availability/Entry1|v=…|area=…}}` (e `Entry2`, com duas
+versões) das gerações VIII e IX; o sufixo `/None` marca o que não se captura no jogo, e
+"Unobtainable" vira lista vazia ("Não está disponível" na tela). As versões aceitas ficam em
+`VERSIONS` (as de Sword/Shield, cobertas pela PokéAPI, em `IGNORED`); o script avisa versão,
+template ou marcação que não reconhecer. A leitura de templates (`readTemplate`) é compartilhada
+com `gen-trainers.mjs` em `scripts/lib/wikitext.mjs`.
 
 ## Dados da Bulbapedia (sem script)
 

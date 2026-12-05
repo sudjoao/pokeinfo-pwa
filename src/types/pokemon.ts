@@ -287,6 +287,25 @@ export interface EncounterLocation {
 /** Locais por jogo (chave = slug do jogo em `data/games.ts`). Só jogos da lista; fica só em memória. */
 export type PokemonEncounters = Record<string, EncounterLocation[]>
 
+/**
+ * Onde a espécie aparece num jogo que a PokéAPI não cobre (BDSP, Legends: Arceus, SV, Z-A), como a
+ * Bulbapedia escreve: texto em inglês, uma linha por região ou condição, sem nível nem chance.
+ * Gerado por scripts/gen-locations.mjs.
+ */
+export interface StaticLocationEntry {
+  /** Ex.: "South Province: Area Two, Area Three"; vazio quando é só "Unobtainable". */
+  lines: string[]
+  /** Slug da versão quando a entrada só vale nela (ex.: "scarlet"). */
+  onlyIn?: string
+  /** Título da DLC quando a entrada é dela (ex.: "The Hidden Treasure of Area Zero"). */
+  dlc?: string
+  /** Não se captura no jogo: troca, HOME, evento ou indisponível. */
+  unavailable?: true
+}
+
+/** Entradas por jogo (chave = slug do jogo em `data/games.ts`). */
+export type StaticLocations = Record<string, readonly StaticLocationEntry[]>
+
 /** Um método de encontro numa rota, com a chance somada (capada em 100; covis de raid podem estourar). */
 /**
  * Chance de um método sob um conjunto de condições da PokéAPI ("time-night", "swarm-yes"…).

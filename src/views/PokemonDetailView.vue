@@ -36,6 +36,7 @@ import { gameContextFromQuery, gameContextQuery } from '@/utils/games'
 import { exclusiveVersionOf } from '@/utils/exclusives'
 import { isMega, megaLabel, pokemonLabel, withoutMegas } from '@/utils/megas'
 import { speciesIdOf } from '@/utils/forms'
+import { bulbapediaLocationsUrl } from '@/utils/staticLocations'
 import { formatDexNumber } from '@/utils/pokemon'
 import { speciesDisplayName } from '@/utils/species'
 import { LATEST_GENERATION } from '@/utils/typeChart'
@@ -129,6 +130,7 @@ const {
   megaLine,
   megaSummaries,
   encounters,
+  staticLocations,
   status,
   speciesStatus,
   chainStatus,
@@ -153,6 +155,11 @@ function onLocationsNear(visible: boolean): void {
 watch([locationsNear, speciesStatus, chainStatus], ([near, speciesState, chainState]) => {
   if (near && speciesState !== 'loading' && chainState !== 'loading') requestEncounters()
 })
+
+/** Fonte dos locais de BDSP, Legends: Arceus, SV e Z-A (e saída quando o arquivo não carregou). */
+const bulbapediaUrl = computed(() =>
+  species.value ? bulbapediaLocationsUrl(species.value.id, species.value.name) : null,
+)
 
 const regional = computed(() =>
   context.value && dexNumber.value !== null
@@ -677,6 +684,8 @@ async function sendShareImage(): Promise<void> {
             <LocationList
               v-intersect="{ handler: onLocationsNear, options: { rootMargin: '400px 0px' } }"
               :encounters="encounters"
+              :static-locations="staticLocations"
+              :bulbapedia-url="bulbapediaUrl"
               :status="encountersStatus"
               :game="context?.game ?? null"
               @retry="retry"

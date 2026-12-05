@@ -54,7 +54,10 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   encontro (grama, surf, pesca, presente, troca, raid…) e faixa de nível. Ao abrir a partir de um
   jogo, mostra só os locais daquele jogo (com um botão para ver os outros); sem jogo, agrupa por
   jogo em painéis. Quando o encontro só existe em uma das versões, a linha ganha o selo "Só Sword".
-  Vem de `/pokemon/{id}/encounters` (uma requisição por Pokémon, só na tela de detalhes).
+  Vem de `/pokemon/{id}/encounters` (uma requisição por Pokémon, só na tela de detalhes). Para
+  Brilliant Diamond / Shining Pearl, Legends: Arceus, Scarlet / Violet e Legends: Z-A, que a
+  PokéAPI não cobre, os locais vêm da Bulbapedia (texto em inglês, sem nível nem chance, com selos
+  de versão e de DLC), gerados em build e separados por faixa de espécies (3 a 9 KB gz por arquivo).
 - **Filtro por tipo**: chip "Tipo" abre um seletor com os 18 tipos; dá para escolher até dois
   (o Pokémon precisa ter os dois, ex.: Água/Terra). Combina com jogo, busca e captura e vai na URL
   (`?type=water,ground`). Não faz requisição: usa o mapa de tipos embutido no app.
@@ -204,9 +207,11 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   diante, e os tipos antigos de Pokémon como Clefairy e Magnemite), a partir das tabelas geradas em
   `src/data/generated/`. A cobertura ofensiva olha só os tipos do próprio Pokémon (STAB), não os
   golpes que ele aprende, e cada tipo defensor isolado.
-- Os locais de encontro cobrem as gerações 1 a 7 e Sword/Shield (com as DLCs). A PokéAPI ainda
-  não tem esse dado para Brilliant Diamond / Shining Pearl, Legends: Arceus, Scarlet / Violet e
-  Legends: Z-A, e só lista encontros selvagens, presentes e trocas (evoluções e ovos não entram).
+- Os locais de encontro da PokéAPI cobrem as gerações 1 a 7 e Sword/Shield (com as DLCs) e só
+  listam encontros selvagens, presentes e trocas (evoluções e ovos não entram). Brilliant Diamond /
+  Shining Pearl, Legends: Arceus, Scarlet / Violet e Legends: Z-A vêm da seção "Game locations" da
+  Bulbapedia (`scripts/gen-locations.mjs`), como a wiki escreve: regiões, raids, trocas e
+  evoluções, em inglês.
   O nome da área é montado a partir do slug da API (`kanto-route-1-area` → "Kanto Route 1").
 - Os gritos vêm só em `.ogg` (Vorbis). Safari toca a partir do macOS 14.1 / iOS 17.4 (suporte
   completo no 18.4); em navegadores sem suporte o botão de som não aparece. No iOS o áudio só
@@ -229,8 +234,9 @@ Rodar de novo quando sair jogo ou geração nova: `node scripts/gen-pokemon-data
 `scripts/gen-reference-data.mjs` gera os learnsets por jogo (`learnsets/*.ts`, um chunk por jogo, fora
 do precache), o índice de itens, as naturezas e as características. As rotas
 (`src/data/routes.ts`) vêm de `scripts/gen-routes.mjs` (um teste falha se aparecer local novo fora da
-ordem da história em `src/data/routeOrder.ts`); os exclusivos e as rotas de BDSP vêm da
-Bulbapedia, com o procedimento descrito em [`scripts/README.md`](scripts/README.md).
+ordem da história em `src/data/routeOrder.ts`); os exclusivos, as rotas de BDSP, os times dos
+líderes (`scripts/gen-trainers.mjs`) e os locais dos jogos sem dados da PokéAPI
+(`scripts/gen-locations.mjs`) vêm da Bulbapedia, com o procedimento descrito em [`scripts/README.md`](scripts/README.md).
 
 ## Tecnologias
 
@@ -441,6 +447,7 @@ Feito por [sudjoao](https://github.com/sudjoao). Código-fonte em
 [github.com/sudjoao/pokeinfo-pwa](https://github.com/sudjoao/pokeinfo-pwa); os créditos também
 aparecem no app, no botão "Sobre" do cabeçalho e no rodapé da lista.
 
-Dados e imagens fornecidos pela [PokéAPI](https://pokeapi.co/); lista de exclusivos de versão a
-partir da [Bulbapedia](https://bulbapedia.bulbagarden.net/). Pokémon é marca registrada da
+Dados e imagens fornecidos pela [PokéAPI](https://pokeapi.co/); exclusivos de versão, times dos
+líderes e locais de BDSP, Legends: Arceus, Scarlet/Violet e Legends: Z-A a partir da
+[Bulbapedia](https://bulbapedia.bulbagarden.net/). Pokémon é marca registrada da
 Nintendo/Creatures Inc./GAME FREAK inc.; este projeto é um estudo sem fins comerciais.

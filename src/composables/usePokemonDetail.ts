@@ -10,6 +10,7 @@ import { describeError } from '@/utils/errors'
 import { megaLineOf } from '@/utils/megas'
 import { speciesIdOf } from '@/utils/forms'
 import { whenIdle } from '@/utils/idle'
+import { loadStaticLocations } from '@/utils/staticLocations'
 import { HERO_ARTWORK_SIZE, preloadArtwork } from '@/utils/pokemon'
 import type {
   EvolutionChain,
@@ -18,6 +19,7 @@ import type {
   PokemonIndexEntry,
   PokemonSpecies,
   PokemonSummary,
+  StaticLocations,
 } from '@/types/pokemon'
 
 export type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error'
@@ -52,6 +54,11 @@ export function usePokemonDetail(
   /** Locais de encontro por jogo (null enquanto carrega ou em erro). */
   const encounters = shallowRef<PokemonEncounters | null>(null)
   /**
+   * Locais de BDSP, Legends: Arceus, SV e Z-A (Bulbapedia, gerados em build), por espécie. Vêm
+   * junto com `encounters`; null se o arquivo não carregou (a tela mostra o link da Bulbapedia).
+   */
+  const staticLocations = shallowRef<StaticLocations | null>(null)
+  /**
    * Os locais ficam no fim da tela e a resposta pode passar de 500 KB (Magikarp): só são pedidos
    * quando a lista chega perto da tela (`requestEncounters`). Depois disso, a troca de Pokémon na
    * mesma tela já carrega junto, porque a pessoa está olhando essa parte.
@@ -85,12 +92,17 @@ export function usePokemonDetail(
     }
   }
 
-  async function loadEncounters(current: number, pokemonId: number): Promise<void> {
+  async function loadEncounters(current: number, pokemon: PokemonDetail): Promise<void> {
     encountersStatus.value = 'loading'
     try {
-      const result = await store.ensureEncounters(pokemonId)
+      const [result, extra] = await Promise.all([
+        store.ensureEncounters(pokemon.id),
+        // Falha aqui não derruba a seção: os jogos da PokéAPI continuam aparecendo.
+        loadStaticLocations(pokemon.speciesId).catch(() => null),
+      ])
       if (current !== generation) return
       encounters.value = result
+      staticLocations.value = extra
       encountersStatus.value = 'ready'
     } catch {
       if (current !== generation) return
@@ -129,6 +141,7 @@ export function usePokemonDetail(
     chain.value = null
     chainBaseSummaries.value = {}
     encounters.value = null
+    staticLocations.value = null
 
     const key = idOrName.value.trim().toLowerCase()
     if (!key) {
@@ -147,7 +160,7 @@ export function usePokemonDetail(
       status.value = 'ready'
       await Promise.all([
         loadSpecies(current, result.speciesId),
-        encountersWanted ? loadEncounters(current, result.id) : undefined,
+        encountersWanted ? loadEncounters(current, result) : undefined,
       ])
     } catch (error) {
       if (current !== generation) return
@@ -171,7 +184,7 @@ export function usePokemonDetail(
       pending.push(loadSpecies(current, detail.value.speciesId))
     }
     if (encountersWanted && encountersStatus.value !== 'ready') {
-      pending.push(loadEncounters(current, detail.value.id))
+      pending.push(loadEncounters(current, detail.value))
     }
     await Promise.all(pending)
   }
@@ -180,7 +193,7 @@ export function usePokemonDetail(
   function requestEncounters(): void {
     if (encountersWanted) return
     encountersWanted = true
-    if (status.value === 'ready' && detail.value) loadEncounters(generation, detail.value.id)
+    if (status.value === 'ready' && detail.value) loadEncounters(generation, detail.value)
   }
 
   // Pokédex do jogo selecionado (se houver). Falhas aqui não bloqueiam a tela:
@@ -326,6 +339,7 @@ export function usePokemonDetail(
     megaLine,
     megaSummaries,
     encounters,
+    staticLocations,
     status,
     speciesStatus,
     chainStatus,

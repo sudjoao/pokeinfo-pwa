@@ -1,5 +1,11 @@
 import { GAMES, type Game } from '@/data/games'
-import type { ConditionVariant, EncounterLocation, PokemonEncounters } from '@/types/pokemon'
+import type {
+  ConditionVariant,
+  EncounterLocation,
+  PokemonEncounters,
+  StaticLocationEntry,
+  StaticLocations,
+} from '@/types/pokemon'
 import { conditionCategory } from './encounterConditions'
 import { formatPokemonName } from './pokemon'
 
@@ -84,20 +90,40 @@ export function formatLevelRange(
     : t('detail.levelRange', { min: location.minLevel, max: location.maxLevel })
 }
 
-export interface GameEncounters {
-  game: Game
-  locations: EncounterLocation[]
+/** Entradas com algum lugar para mostrar (as "Unobtainable" vêm sem linhas). */
+export function visibleEntries(
+  entries: readonly StaticLocationEntry[] | undefined,
+): StaticLocationEntry[] {
+  return (entries ?? []).filter((entry) => entry.lines.length > 0)
 }
 
-/** Locais agrupados por jogo, na ordem da lista `GAMES` (só jogos com pelo menos um local). */
-export function groupEncountersByGame(encounters: PokemonEncounters): GameEncounters[] {
-  return GAMES.flatMap((game) => {
+/**
+ * Locais de um jogo: da PokéAPI (`locations`, com nível e método) ou, nos jogos que ela não cobre,
+ * da Bulbapedia (`entries`, texto em inglês). Só um dos dois vem preenchido.
+ */
+export type GameLocations =
+  | { game: Game; locations: EncounterLocation[]; entries?: undefined }
+  | { game: Game; locations?: undefined; entries: StaticLocationEntry[] }
+
+/**
+ * Locais agrupados por jogo, na ordem da lista `GAMES` (só jogos com pelo menos um local). Jogos
+ * com `hasEncounterData` usam a PokéAPI; os outros, as entradas da Bulbapedia (`statics`).
+ */
+export function groupLocationsByGame(
+  encounters: PokemonEncounters,
+  statics: StaticLocations | null = null,
+): GameLocations[] {
+  return GAMES.flatMap((game): GameLocations[] => {
+    if (!game.hasEncounterData) {
+      const entries = visibleEntries(statics?.[game.slug])
+      return entries.length ? [{ game, entries }] : []
+    }
     const locations = encounters[game.slug]
     return locations?.length ? [{ game, locations }] : []
   })
 }
 
-/** Jogos para os quais a PokéAPI ainda não tem dados de encontro (aviso na tela). */
+/** Jogos sem dados de encontro na PokéAPI (os locais deles vêm da Bulbapedia). */
 export function gamesWithoutEncounterData(): Game[] {
   return GAMES.filter((game) => !game.hasEncounterData)
 }
