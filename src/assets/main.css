@@ -260,3 +260,23 @@ body {
 .v-theme--dark .bg-primary-safe {
   background-color: #b91c1c !important;
 }
+
+/*
+ * Tabelas longas das ferramentas (Golpes, Velocidade): o cabeçalho fica preso logo abaixo da barra
+ * do app ao rolar. `overflow: clip` no card (em vez de hidden) mantém os cantos arredondados sem
+ * virar contêiner de rolagem, que prenderia o sticky dentro do card.
+ */
+.table-sticky-head {
+  overflow: clip !important;
+}
+
+.table-sticky-head .v-table__wrapper {
+  overflow: visible;
+}
+
+.table-sticky-head thead th {
+  position: sticky;
+  top: var(--v-layout-top, 0px);
+  z-index: 2;
+  background: rgb(var(--v-theme-surface)) !important;
+}

@@ -1,11 +1,22 @@
 <script setup lang="ts">
-import { computed, onActivated, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onActivated,
+  onMounted,
+  reactive,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { mdiCheck, mdiChevronDown, mdiTune } from '@mdi/js'
 import { GAMES } from '@/data/games'
 import { usePokedexStore } from '@/stores/pokedex'
 import { usePokemonData } from '@/composables/usePokemonData'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
+import { useMountOnOpen } from '@/composables/useMountOnOpen'
 import { announce } from '@/composables/useAnnouncer'
 import { findGame } from '@/utils/games'
 import { speciesIdOf } from '@/utils/forms'
@@ -17,6 +28,16 @@ import DetailLayout from '@/components/templates/DetailLayout.vue'
 import SearchField from '@/components/molecules/SearchField.vue'
 import PokemonAvatar from '@/components/atoms/PokemonAvatar.vue'
 import EmptyState from '@/components/molecules/EmptyState.vue'
+import FilterChipRow from '@/components/molecules/FilterChipRow.vue'
+import GameFilterChip from '@/components/molecules/GameFilterChip.vue'
+import OptionFilterChip from '@/components/molecules/OptionFilterChip.vue'
+
+const GamePickerSheet = defineAsyncComponent(
+  () => import('@/components/organisms/GamePickerSheet.vue'),
+)
+const SpeedModifiersSheet = defineAsyncComponent(
+  () => import('@/components/organisms/SpeedModifiersSheet.vue'),
+)
 
 const route = useRoute()
 const router = useRouter()
@@ -179,10 +200,33 @@ watch(
   },
 )
 
-const gameItems = computed(() => [
-  { value: null, title: t('speed.national') },
-  ...[...GAMES].reverse().map((g) => ({ value: g.slug, title: g.title })),
-])
+const gameOpen = ref(false)
+const gameMounted = useMountOnOpen(gameOpen)
+const gameTitle = computed(() => findGame(game.value)?.title ?? null)
+
+const levelItems = computed(() =>
+  ([50, 100] as const).map((value) => ({ value, title: t('detail.statsAtLevel', { n: value }) })),
+)
+
+const modifiersOpen = ref(false)
+const modifiersMounted = useMountOnOpen(modifiersOpen)
+/** Quantos modificadores estão ligados (a chip mostra o número, como "Filtros" na Home). */
+const modifierCount = computed(
+  () =>
+    [modifiers.scarf, modifiers.tailwind, modifiers.paralysis, modifiers.stage !== 0].filter(
+      Boolean,
+    ).length,
+)
+const paralysisFactor = computed(() =>
+  modifiers.generation && modifiers.generation < 7 ? '¼' : '½',
+)
+
+function resetModifiers(): void {
+  modifiers.scarf = false
+  modifiers.tailwind = false
+  modifiers.paralysis = false
+  modifiers.stage = 0
+}
 
 function openPokemon(id: number): void {
   router.push({ name: 'pokemon', params: { id }, query: game.value ? { game: game.value } : {} })
@@ -198,88 +242,53 @@ function goBack(): void {
   <DetailLayout :title="t('speed.title')" @back="goBack">
     <div class="d-flex flex-column ga-3">
       <p class="text-body-medium mb-0">{{ t('speed.intro') }}</p>
-      <div class="speed-controls">
-        <v-btn-toggle
-          v-model="level"
-          mandatory
-          divided
-          variant="outlined"
-          density="compact"
-          :aria-label="t('speed.level')"
+      <SearchField
+        v-model="search"
+        :placeholder="t('speed.searchPlaceholder')"
+        :label="t('speed.searchLabel')"
+        density="compact"
+      />
+
+      <FilterChipRow :label="t('speed.filters')">
+        <OptionFilterChip
+          :model-value="level"
+          :label="t('speed.level')"
+          :items="levelItems"
+          :default-value="50"
+          @update:model-value="level = $event ?? 50"
+        />
+        <v-chip
+          :color="modifierCount ? 'secondary' : undefined"
+          :variant="modifierCount ? 'flat' : 'tonal'"
+          size="default"
+          :prepend-icon="mdiTune"
+          :append-icon="mdiChevronDown"
+          role="button"
+          aria-haspopup="dialog"
+          @click="modifiersOpen = true"
         >
-          <v-btn :value="50" size="small" :aria-pressed="level === 50">{{
-            t('detail.statsAtLevel', { n: 50 })
-          }}</v-btn>
-          <v-btn :value="100" size="small" :aria-pressed="level === 100">{{
-            t('detail.statsAtLevel', { n: 100 })
-          }}</v-btn>
-        </v-btn-toggle>
-        <v-select
-          v-model="game"
-          :items="gameItems"
-          :label="t('moves.game')"
-          density="compact"
-          variant="outlined"
-          hide-details
+          {{
+            modifierCount ? t('speed.modifiersActive', { n: modifierCount }) : t('speed.modifiers')
+          }}
+        </v-chip>
+        <v-chip
+          :color="trickRoom ? 'secondary' : undefined"
+          :variant="trickRoom ? 'flat' : 'tonal'"
+          size="default"
+          :prepend-icon="trickRoom ? mdiCheck : undefined"
+          role="button"
+          :aria-pressed="trickRoom"
+          :title="t('speed.trickRoom')"
+          @click="trickRoom = !trickRoom"
+        >
+          Trick Room
+        </v-chip>
+        <GameFilterChip
+          :label="gameTitle"
+          :all-label="t('speed.national')"
+          @click="gameOpen = true"
         />
-      </div>
-      <div class="d-flex flex-wrap align-center gc-4">
-        <v-switch
-          v-model="modifiers.scarf"
-          :label="t('speed.scarf')"
-          color="primary"
-          density="compact"
-          hide-details
-        />
-        <v-switch
-          v-model="modifiers.tailwind"
-          :label="t('speed.tailwind')"
-          color="primary"
-          density="compact"
-          hide-details
-        />
-        <v-switch
-          v-model="modifiers.paralysis"
-          :label="
-            t('speed.paralysis', {
-              n: modifiers.generation && modifiers.generation < 7 ? '¼' : '½',
-            })
-          "
-          color="primary"
-          density="compact"
-          hide-details
-        />
-        <v-switch
-          v-model="trickRoom"
-          :label="t('speed.trickRoom')"
-          color="primary"
-          density="compact"
-          hide-details
-        />
-        <div class="d-flex align-center ga-1">
-          <v-btn
-            icon="$minus"
-            size="small"
-            variant="tonal"
-            :disabled="modifiers.stage <= -6"
-            :aria-label="t('speed.stageDown')"
-            @click="modifiers.stage--"
-          />
-          <span class="text-body-medium speed-stage" aria-live="polite">
-            {{
-              t('speed.stage', { n: modifiers.stage > 0 ? `+${modifiers.stage}` : modifiers.stage })
-            }}
-          </span>
-          <v-btn
-            icon="$plus"
-            size="small"
-            variant="tonal"
-            :disabled="modifiers.stage >= 6"
-            :aria-label="t('speed.stageUp')"
-            @click="modifiers.stage++"
-          />
-        </div>
-      </div>
+      </FilterChipRow>
 
       <v-card v-if="teamRows.length">
         <v-card-title tag="h2" class="text-title-medium">{{ t('speed.team') }}</v-card-title>
@@ -297,13 +306,6 @@ function goBack(): void {
         </v-card-text>
       </v-card>
 
-      <SearchField
-        v-model="search"
-        :placeholder="t('speed.searchPlaceholder')"
-        :label="t('speed.searchLabel')"
-        density="compact"
-      />
-
       <EmptyState
         v-if="!pokemonData.table.value && pokemonData.error.value"
         variant="error"
@@ -318,7 +320,7 @@ function goBack(): void {
         :action-label="t('common.retry')"
         @action="loadDex"
       />
-      <v-card v-else>
+      <v-card v-else class="table-sticky-head">
         <v-skeleton-loader
           v-if="!pokemonData.table.value || dexStatus === 'loading' || !pokedex.index.length"
           aria-hidden="true"
@@ -387,27 +389,31 @@ function goBack(): void {
       </v-card>
       <p class="text-body-small opacity-70 mb-0">{{ t('speed.legend') }}</p>
     </div>
+
+    <GamePickerSheet
+      v-if="gameMounted"
+      v-model="gameOpen"
+      :games="GAMES"
+      :selected="game"
+      :all-title="t('speed.national')"
+      all-subtitle=""
+      @select="game = $event"
+    />
+    <SpeedModifiersSheet
+      v-if="modifiersMounted"
+      v-model="modifiersOpen"
+      v-model:scarf="modifiers.scarf"
+      v-model:tailwind="modifiers.tailwind"
+      :paralysis="modifiers.paralysis === true"
+      @update:paralysis="modifiers.paralysis = $event"
+      v-model:stage="modifiers.stage"
+      :paralysis-factor="paralysisFactor"
+      @reset="resetModifiers"
+    />
   </DetailLayout>
 </template>
 
 <style scoped>
-/* No celular o jogo desce para a linha de baixo, em vez de espremer o "Nível 100". */
-.speed-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.speed-controls > .v-input {
-  flex: 1 1 220px;
-}
-
-.speed-stage {
-  min-width: 88px;
-  text-align: center;
-}
-
 .speed-team {
   display: flex;
   flex-direction: column;

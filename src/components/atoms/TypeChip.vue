@@ -2,14 +2,17 @@
 import { useI18n } from 'vue-i18n'
 import type { PokemonType } from '@/types/pokemon'
 import { TYPE_COLORS, TYPE_TEXT_COLORS } from '@/utils/pokemon'
+import { formatMultiplier } from '@/utils/typeChart'
 
 defineProps<{
   type: PokemonType
   /** Os tamanhos do v-chip usados no app; o padrão é o `small` dos defaults do Vuetify. */
   size?: 'x-small' | 'small'
+  /** Multiplicador de dano mostrado dentro da chip ("Fire 2×"), para não quebrar longe do tipo. */
+  multiplier?: number
 }>()
 
-const { t } = useI18n()
+const { t, n } = useI18n()
 </script>
 
 <template>
@@ -23,6 +26,12 @@ const { t } = useI18n()
     :style="{ backgroundColor: TYPE_COLORS[type], color: TYPE_TEXT_COLORS[type] }"
   >
     {{ t(`type.${type}`) }}
+    <template v-if="multiplier !== undefined">
+      <span class="type-chip__multiplier" aria-hidden="true">{{
+        formatMultiplier(multiplier)
+      }}</span>
+      <span class="d-sr-only">{{ ` ${n(multiplier)}×` }}</span>
+    </template>
   </span>
 </template>
 
@@ -53,6 +62,15 @@ const { t } = useI18n()
   height: 26px;
   padding: 0 10px;
   font-size: 0.75rem;
+}
+
+/* Separado do nome por um fio, na mesma cor do texto da chip. */
+.type-chip__multiplier {
+  margin-inline-start: 4px;
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid currentColor;
+  font-weight: 700;
+  line-height: 1;
 }
 
 @media (forced-colors: active) {

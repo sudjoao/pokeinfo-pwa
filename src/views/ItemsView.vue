@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onActivated, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onActivated, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { mdiFilterRemoveOutline } from '@mdi/js'
+import { mdiBagPersonalOutline, mdiFilterRemoveOutline } from '@mdi/js'
 import { GAMES } from '@/data/games'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
+import { useMountOnOpen } from '@/composables/useMountOnOpen'
 import { announce } from '@/composables/useAnnouncer'
 import { findGame } from '@/utils/games'
 import { formatPokemonName } from '@/utils/pokemon'
@@ -12,6 +13,13 @@ import { allItems, filterItems, ITEM_POCKETS, itemName, type ItemPocket } from '
 import DetailLayout from '@/components/templates/DetailLayout.vue'
 import SearchField from '@/components/molecules/SearchField.vue'
 import EmptyState from '@/components/molecules/EmptyState.vue'
+import FilterChipRow from '@/components/molecules/FilterChipRow.vue'
+import GameFilterChip from '@/components/molecules/GameFilterChip.vue'
+import OptionFilterChip from '@/components/molecules/OptionFilterChip.vue'
+
+const GamePickerSheet = defineAsyncComponent(
+  () => import('@/components/organisms/GamePickerSheet.vue'),
+)
 
 const route = useRoute()
 const router = useRouter()
@@ -56,10 +64,12 @@ watch([debouncedSearch, pocket, game], () => {
   router.replace({ query })
 })
 
-const gameItems = computed(() => [
-  { value: null, title: t('itemPage.allGames') },
-  ...[...GAMES].reverse().map((g) => ({ value: g.slug, title: g.title })),
-])
+const gameOpen = ref(false)
+const gameMounted = useMountOnOpen(gameOpen)
+const gameTitle = computed(() => findGame(game.value)?.title ?? null)
+const pocketItems = computed(() =>
+  ITEM_POCKETS.map((value) => ({ value, title: t(`itemsPage.pockets.${value}`) })),
+)
 
 function clearFilters(): void {
   search.value = ''
@@ -89,41 +99,25 @@ function goBack(): void {
 <template>
   <DetailLayout :title="t('itemsPage.title')" @back="goBack">
     <div class="d-flex flex-column ga-3">
-      <div class="items-filters">
-        <SearchField
-          v-model="search"
-          :placeholder="t('itemsPage.searchPlaceholder')"
-          :label="t('itemsPage.searchLabel')"
-          density="compact"
-          class="items-filters__search"
+      <SearchField
+        v-model="search"
+        :placeholder="t('itemsPage.searchPlaceholder')"
+        :label="t('itemsPage.searchLabel')"
+        density="compact"
+      />
+      <FilterChipRow :label="t('itemsPage.filters')">
+        <GameFilterChip
+          :label="gameTitle"
+          :all-label="t('itemPage.allGames')"
+          @click="gameOpen = true"
         />
-        <v-select
-          v-model="game"
-          :items="gameItems"
-          :label="t('moves.game')"
-          density="compact"
-          variant="outlined"
-          hide-details
+        <OptionFilterChip
+          v-model="pocket"
+          :label="t('itemsPage.pocket')"
+          :items="pocketItems"
+          :clear-title="t('itemsPage.anyPocket')"
         />
-      </div>
-      <v-chip-group
-        v-model="pocket"
-        :aria-label="t('itemsPage.pocket')"
-        selected-class="text-primary-safe"
-        column
-      >
-        <v-chip
-          v-for="value in ITEM_POCKETS"
-          :key="value"
-          :value="value"
-          filter
-          variant="outlined"
-          role="button"
-          :aria-pressed="pocket === value"
-        >
-          {{ t(`itemsPage.pockets.${value}`) }}
-        </v-chip>
-      </v-chip-group>
+      </FilterChipRow>
 
       <EmptyState
         v-if="!filtered.length"
@@ -158,7 +152,13 @@ function goBack(): void {
                 crossorigin="anonymous"
                 class="items-list__sprite me-3"
               />
-              <span v-else class="items-list__sprite me-3" aria-hidden="true" />
+              <span
+                v-else
+                class="items-list__sprite items-list__sprite--placeholder me-3"
+                aria-hidden="true"
+              >
+                <v-icon :icon="mdiBagPersonalOutline" size="24" />
+              </span>
             </template>
           </v-list-item>
         </v-list>
@@ -169,25 +169,33 @@ function goBack(): void {
         </v-card-actions>
       </v-card>
     </div>
+
+    <GamePickerSheet
+      v-if="gameMounted"
+      v-model="gameOpen"
+      :games="GAMES"
+      :selected="game"
+      :all-title="t('itemPage.allGames')"
+      all-subtitle=""
+      @select="game = $event"
+    />
   </DetailLayout>
 </template>
 
 <style scoped>
-.items-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.items-filters__search {
-  grid-column: 1 / -1;
-}
-
 .items-list__sprite {
   display: inline-block;
   width: 32px;
   height: 32px;
   flex: 0 0 32px;
   image-rendering: pixelated;
+}
+
+/* Item sem sprite na PokéAPI: uma bolsa no lugar, para a lista não ficar com um buraco. */
+.items-list__sprite--placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.4;
 }
 </style>

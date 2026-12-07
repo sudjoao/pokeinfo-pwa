@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onActivated, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, onActivated, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { mdiFilterRemoveOutline, mdiSortAscending, mdiSortDescending } from '@mdi/js'
+import { mdiFilterRemoveOutline } from '@mdi/js'
 import { GAMES } from '@/data/games'
 import { POKEMON_TYPES, type PokemonType } from '@/types/pokemon'
 import { usePokedexStore } from '@/stores/pokedex'
+import { useMountOnOpen } from '@/composables/useMountOnOpen'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { announce } from '@/composables/useAnnouncer'
 import { findGame } from '@/utils/games'
@@ -25,6 +26,14 @@ import SearchField from '@/components/molecules/SearchField.vue'
 import EmptyState from '@/components/molecules/EmptyState.vue'
 import PokemonButtonGrid from '@/components/molecules/PokemonButtonGrid.vue'
 import TypeChip from '@/components/atoms/TypeChip.vue'
+import FilterChipRow from '@/components/molecules/FilterChipRow.vue'
+import GameFilterChip from '@/components/molecules/GameFilterChip.vue'
+import OptionFilterChip from '@/components/molecules/OptionFilterChip.vue'
+import SortChip from '@/components/molecules/SortChip.vue'
+
+const GamePickerSheet = defineAsyncComponent(
+  () => import('@/components/organisms/GamePickerSheet.vue'),
+)
 
 type Mode = 'list' | 'learn'
 
@@ -187,15 +196,19 @@ watch(
   },
 )
 
-const gameItems = computed(() => [
-  { value: null, title: t('movesPage.allGames') },
-  ...[...GAMES].reverse().map((g) => ({ value: g.slug, title: g.title })),
-])
-const learnGameItems = LEARN_GAMES.map((g) => ({ value: g.slug, title: g.title }))
-const typeItems = computed(() => [
-  { value: null, title: t('movesPage.anyType') },
-  ...BATTLE_TYPES.map((value) => ({ value, title: t(`type.${value}`) })),
-])
+const gameOpen = ref(false)
+const gameMounted = useMountOnOpen(gameOpen)
+/** No "quem aprende" só entram os jogos com golpes, e o jogo é obrigatório. */
+const pickerGames = computed(() => (mode.value === 'learn' ? [...LEARN_GAMES].reverse() : GAMES))
+const pickerSelected = computed(() => (mode.value === 'learn' ? learnGame.value : game.value))
+const gameTitle = computed(() => findGame(pickerSelected.value)?.title ?? null)
+
+const typeItems = computed(() =>
+  BATTLE_TYPES.map((value) => ({ value, title: t(`type.${value}`) })),
+)
+const categoryItems = computed(() =>
+  CATEGORIES.map((value) => ({ value, title: t(`moves.${value}`) })),
+)
 const sortItems = computed(() =>
   SORTS.map((value) => ({ value, title: t(`movesPage.sort.${value}`) })),
 )
@@ -225,7 +238,7 @@ watch(
   },
 )
 
-function setLearnGame(slug: string): void {
+function setGame(slug: string | null): void {
   game.value = slug
 }
 // Golpe que não existe no jogo novo sai da busca.
@@ -256,13 +269,13 @@ const dash = '—'
 
 <template>
   <DetailLayout :title="t('movesPage.title')" @back="goBack">
-    <div class="d-flex flex-column ga-4">
+    <div class="d-flex flex-column ga-3">
       <v-btn-toggle
         v-model="mode"
         mandatory
         divided
         variant="outlined"
-        density="comfortable"
+        density="compact"
         class="align-self-start"
         :aria-label="t('movesPage.title')"
       >
@@ -271,69 +284,41 @@ const dash = '—'
       </v-btn-toggle>
 
       <template v-if="mode === 'list'">
-        <div class="moves-filters">
-          <SearchField
-            v-model="search"
-            :placeholder="t('movesPage.searchPlaceholder')"
-            :label="t('movesPage.searchLabel')"
-            density="compact"
-            class="moves-filters__search"
+        <SearchField
+          v-model="search"
+          :placeholder="t('movesPage.searchPlaceholder')"
+          :label="t('movesPage.searchLabel')"
+          density="compact"
+        />
+        <FilterChipRow :label="t('movesPage.filters')">
+          <GameFilterChip
+            :label="gameTitle"
+            :all-label="t('movesPage.allGamesShort')"
+            @click="gameOpen = true"
           />
-          <v-select
-            v-model="game"
-            :items="gameItems"
-            :label="t('moves.game')"
-            density="compact"
-            variant="outlined"
-            hide-details
-          />
-          <v-select
+          <OptionFilterChip
             v-model="type"
-            :items="typeItems"
             :label="t('movesPage.type')"
-            density="compact"
-            variant="outlined"
-            hide-details
+            :items="typeItems"
+            :clear-title="t('movesPage.anyType')"
           />
-          <div class="d-flex align-center ga-2">
-            <v-select
-              v-model="sort"
-              :items="sortItems"
-              :label="t('movesPage.sortLabel')"
-              density="compact"
-              variant="outlined"
-              hide-details
-              class="flex-grow-1"
-            />
-            <v-btn
-              :icon="desc ? mdiSortDescending : mdiSortAscending"
-              variant="tonal"
-              density="comfortable"
-              :aria-label="t(desc ? 'movesPage.sortDesc' : 'movesPage.sortAsc')"
-              :title="t(desc ? 'movesPage.sortDesc' : 'movesPage.sortAsc')"
-              @click="toggleDirection"
-            />
-          </div>
-        </div>
-        <v-chip-group
-          v-model="category"
-          :aria-label="t('movesPage.category')"
-          selected-class="text-primary-safe"
-        >
-          <v-chip
-            v-for="value in CATEGORIES"
-            :key="value"
-            :value="value"
-            filter
-            variant="outlined"
-            role="button"
-            :aria-pressed="category === value"
-          >
-            {{ t(`moves.${value}`) }}
-          </v-chip>
-        </v-chip-group>
+          <OptionFilterChip
+            v-model="category"
+            :label="t('movesPage.category')"
+            :items="categoryItems"
+            :clear-title="t('movesPage.anyCategory')"
+          />
+          <SortChip
+            :items="sortItems"
+            :sort="sort"
+            :desc="desc"
+            :is-default="sort === 'name' && !desc"
+            @sort="sort = $event"
+            @toggle-direction="toggleDirection"
+          />
+        </FilterChipRow>
 
-        <v-card>
+        <v-card class="table-sticky-head">
           <v-skeleton-loader
             v-if="learnsetStatus === 'loading'"
             aria-hidden="true"
@@ -406,16 +391,10 @@ const dash = '—'
 
       <template v-else>
         <p class="text-body-medium mb-0">{{ t('movesPage.learnIntro', { n: MAX_LEARN }) }}</p>
-        <div class="moves-filters">
-          <v-select
-            :model-value="learnGame"
-            :items="learnGameItems"
-            :label="t('moves.game')"
-            density="compact"
-            variant="outlined"
-            hide-details
-            @update:model-value="setLearnGame"
-          />
+        <div class="d-flex">
+          <GameFilterChip :label="gameTitle" @click="gameOpen = true" />
+        </div>
+        <div>
           <v-autocomplete
             autocorrect="off"
             autocapitalize="off"
@@ -431,7 +410,6 @@ const dash = '—'
             variant="outlined"
             hide-details
             auto-select-first
-            class="moves-filters__search"
             @update:model-value="learn = $event.slice(0, MAX_LEARN)"
           />
         </div>
@@ -470,20 +448,21 @@ const dash = '—'
         </v-card>
       </template>
     </div>
+
+    <GamePickerSheet
+      v-if="gameMounted"
+      v-model="gameOpen"
+      :games="pickerGames"
+      :selected="pickerSelected"
+      :hide-all="mode === 'learn'"
+      :all-title="t('movesPage.allGamesShort')"
+      :all-subtitle="t('movesPage.allGamesHint')"
+      @select="setGame"
+    />
   </DetailLayout>
 </template>
 
 <style scoped>
-.moves-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.moves-filters__search {
-  grid-column: 1 / -1;
-}
-
 .moves-table__num {
   font-variant-numeric: tabular-nums;
 }

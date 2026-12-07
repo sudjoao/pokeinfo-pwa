@@ -6,10 +6,13 @@ import { shareLink } from '@/composables/useShare'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { PokemonType } from '@/types/pokemon'
+import { usePokedexStore } from '@/stores/pokedex'
+import { pickerLabel } from '@/utils/search'
 import { isPokemonType, TYPE_COLORS, TYPE_TEXT_COLORS } from '@/utils/pokemon'
 import { attackMultiplier, battleTypes, LATEST_GENERATION } from '@/utils/typeChart'
 import DetailLayout from '@/components/templates/DetailLayout.vue'
 import TypeToggle from '@/components/atoms/TypeToggle.vue'
+import PokemonAvatar from '@/components/atoms/PokemonAvatar.vue'
 import MultiplierBadge from '@/components/atoms/MultiplierBadge.vue'
 import MultiplierGroups from '@/components/molecules/MultiplierGroups.vue'
 import AppNotice from '@/components/molecules/AppNotice.vue'
@@ -66,6 +69,30 @@ function toggle(type: PokemonType): void {
   else if (mode.value === 'attack') update({ types: [type] })
   else update({ types: current.length < 2 ? [...current, type] : [current[0]!, type] })
 }
+
+// Defesa a partir de um Pokémon: preenche os tipos dele (os que existem na geração escolhida).
+const pokedex = usePokedexStore()
+const pokemonItems = computed(() =>
+  pokedex.index.map((entry) => ({ value: entry.id, title: pickerLabel(entry.id, entry.name) })),
+)
+const fromPokemon = ref<number | null>(null)
+
+function typesOfPokemon(id: number): PokemonType[] {
+  return ((pokedex.typesOf(id) ?? []) as PokemonType[]).filter((type) =>
+    available.value.includes(type),
+  )
+}
+
+function pickPokemon(id: number | null): void {
+  fromPokemon.value = id
+  if (id) update({ types: typesOfPokemon(id) })
+}
+
+// Tipos mudados na mão (ou outra geração) deixam de ser "os do Pokémon": o campo limpa.
+watch(selected, (types) => {
+  const id = fromPokemon.value
+  if (id && typesOfPokemon(id).join() !== types.join()) fromPokemon.value = null
+})
 
 const entries = computed(() => {
   if (!selected.value.length) return []
@@ -168,6 +195,26 @@ function goBack(): void {
       <template v-if="mode !== 'chart'">
         <v-card>
           <v-card-text>
+            <v-autocomplete
+              v-if="mode === 'defense'"
+              :model-value="fromPokemon"
+              :items="pokemonItems"
+              :label="t('types.fromPokemon')"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              density="compact"
+              variant="outlined"
+              hide-details
+              clearable
+              auto-select-first
+              class="mb-4"
+              @update:model-value="pickPokemon"
+            >
+              <template #prepend-inner>
+                <PokemonAvatar v-if="fromPokemon" :id="fromPokemon" name="" :size="28" decorative />
+              </template>
+            </v-autocomplete>
             <p class="text-body-medium mb-3">
               {{ mode === 'attack' ? t('types.pickAttack') : t('types.pickDefense') }}
             </p>

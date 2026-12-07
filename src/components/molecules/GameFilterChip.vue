@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 defineProps<{
   /** Título do jogo selecionado; null = Pokédex Nacional (todos os jogos). */
   label: string | null
+  /** Rótulo sem jogo, quando a tela chama de outro jeito (padrão: "Todos os jogos"). */
+  allLabel?: string
 }>()
 
 const emit = defineEmits<{ click: [] }>()
@@ -22,9 +24,10 @@ const { t } = useI18n()
     class="game-filter-chip flex-shrink-0"
     role="button"
     aria-haspopup="dialog"
+    :aria-label="label ? `${t('moves.game')}: ${label}` : undefined"
     @click="emit('click')"
   >
-    {{ label ?? t('home.allGames') }}
+    {{ label ?? allLabel ?? t('home.allGames') }}
   </v-chip>
 </template>
 

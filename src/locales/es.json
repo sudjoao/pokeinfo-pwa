@@ -711,18 +711,22 @@
     "summaryDefense": "Debilidades: {weak}. Resistencias: {resist}. Inmunidades: {immune}.",
     "summaryAttack": "Superefectivo: {weak}. Poco efectivo: {resist}. Sin efecto: {immune}.",
     "viewPokemon": "Ver Pokémon de este tipo | Ver Pokémon de estos tipos",
-    "viewMoves": "Ver movimientos de tipo {type}"
+    "viewMoves": "Ver movimientos de tipo {type}",
+    "fromPokemon": "Usar los tipos de un Pokémon"
   },
   "compare": {
     "title": "Comparar",
     "add": "Añadir Pokémon",
     "hint": "Hasta {n} Pokémon; busca por nombre o número.",
     "empty": "Elige Pokémon arriba para comparar estadísticas, tipos, habilidades y debilidades.",
-    "remove": "Quitar {name} de la comparación",
     "withThis": "Comparar con otro Pokémon",
     "bestHint": "Resaltado: el valor más alto de cada fila.",
     "best": "mayor",
-    "moveLeft": "Mover {name} a la izquierda"
+    "fromTeam": "De tu equipo",
+    "columnActions": "Opciones de {name}",
+    "moveLeftShort": "Mover a la izquierda",
+    "moveRight": "Mover a la derecha",
+    "removeShort": "Quitar de la comparación"
   },
   "quiz": {
     "title": "¿Quién es ese Pokémon?",
@@ -824,7 +828,6 @@
     "allGames": "Todos los juegos (valores actuales)",
     "type": "Tipo",
     "anyType": "Cualquier tipo",
-    "sortLabel": "Ordenar por",
     "sort": {
       "name": "Nombre",
       "power": "Potencia",
@@ -841,8 +844,10 @@
     "learnEmpty": "Elige al menos un movimiento.",
     "learnResults": "Ningún Pokémon aprende todos | {n} Pokémon aprende todos | {n} Pokémon aprenden todos",
     "emptyTitle": "Ningún movimiento encontrado",
-    "sortAsc": "Orden ascendente (toca para invertir)",
-    "sortDesc": "Orden descendente (toca para invertir)"
+    "filters": "Filtros de movimientos",
+    "allGamesShort": "Todos los juegos",
+    "allGamesHint": "Valores actuales de los movimientos",
+    "anyCategory": "Cualquier categoría"
   },
   "movePage": {
     "notFound": "Movimiento no encontrado.",
@@ -944,7 +949,9 @@
       "effort-drop": "Reduce EV",
       "other": "Otras bayas"
     },
-    "emptyTitle": "Ningún objeto encontrado"
+    "emptyTitle": "Ningún objeto encontrado",
+    "filters": "Filtros de objetos",
+    "anyPocket": "Todos los bolsillos"
   },
   "itemPage": {
     "notFound": "Objeto no encontrado.",
@@ -994,7 +1001,7 @@
     "title": "Naturalezas e IV",
     "natures": "Naturalezas",
     "calculator": "Calculadora de IV",
-    "naturesIntro": "Cada naturaleza sube un stat un 10 % y baja otro un 10 %. Las 5 neutras están en la diagonal. Toca una para ver sus sabores.",
+    "naturesIntro": "Cada naturaleza sube una estadística un 10% y baja otra un 10%. En la diagonal están las 5 neutras. Toca una para ver los sabores y llevarla a la calculadora de IV.",
     "naturesCaption": "Naturalezas: la fila es el stat que sube y la columna el que baja",
     "natureEffect": "+10 % {up}, −10 % {down}",
     "likes": "le gusta lo {flavor}",
@@ -1024,7 +1031,7 @@
     "evLimit": "Como máximo 252 por estadística y 510 en total.",
     "openCalculator": "Calcular IV",
     "baseValue": "base {n}",
-    "useNature": "Usar en la calculadora"
+    "useNature": "Usar en la calculadora de IV"
   },
   "capture": {
     "open": "Calcular probabilidad de captura",
@@ -1055,7 +1062,7 @@
   },
   "speed": {
     "title": "Velocidad",
-    "intro": "Quién ataca primero: la Velocidad de cada Pokémon al nivel elegido, del más rápido al más lento.",
+    "intro": "Quién actúa primero, del más rápido al más lento. Máx: 31 IV y 252 EV; Máx+: además con naturaleza que sube la Velocidad.",
     "level": "Nivel",
     "national": "Pokédex Nacional",
     "scarf": "Pañuelo Elección (×1,5)",
@@ -1083,7 +1090,10 @@
     "trickRoom": "Espacio Raro (el más lento primero)",
     "empty": "Ningún Pokémon con ese nombre en la lista.",
     "results": "Ningún Pokémon | 1 Pokémon | {n} Pokémon",
-    "captionTrickRoom": "Velocidad en el nivel {level} bajo Espacio Raro (del más lento al más rápido)"
+    "captionTrickRoom": "Velocidad en el nivel {level} bajo Espacio Raro (del más lento al más rápido)",
+    "filters": "Opciones de la lista de velocidad",
+    "modifiers": "Modificadores",
+    "modifiersActive": "Modificadores ({n})"
   },
   "daily": {
     "title": "Pokémon del día",

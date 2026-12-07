@@ -48,18 +48,20 @@ function choose(key: SortKey): void {
   >
     {{ current }}
     <v-menu activator="parent" location="bottom start">
-      <v-list density="compact" :aria-label="t('filters.sortBy')">
+      <v-list density="compact" role="menu" :aria-label="t('filters.sortBy')">
         <v-list-item
           v-for="item in items"
           :key="item.key"
           :title="item.title"
           :active="item.key === sort"
-          :aria-current="item.key === sort ? 'true' : undefined"
+          role="menuitemradio"
+          :aria-checked="item.key === sort"
           @click="choose(item.key)"
         />
         <v-divider />
         <v-list-item
           :prepend-icon="mdiSortVariant"
+          role="menuitem"
           :title="desc ? t('filters.asc') : t('filters.desc')"
           @click="emit('update', sort, !desc)"
         />

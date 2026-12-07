@@ -711,18 +711,22 @@
     "summaryDefense": "Weaknesses: {weak}. Resistances: {resist}. Immunities: {immune}.",
     "summaryAttack": "Super effective: {weak}. Not very effective: {resist}. No effect: {immune}.",
     "viewPokemon": "See Pokémon of this type | See Pokémon of these types",
-    "viewMoves": "See {type}-type moves"
+    "viewMoves": "See {type}-type moves",
+    "fromPokemon": "Use a Pokémon's types"
   },
   "compare": {
     "title": "Compare",
     "add": "Add Pokémon",
     "hint": "Up to {n} Pokémon; search by name or number.",
     "empty": "Pick Pokémon above to compare stats, types, abilities and weaknesses.",
-    "remove": "Remove {name} from comparison",
     "withThis": "Compare with another Pokémon",
     "bestHint": "Highlighted: the highest value in each row.",
     "best": "highest",
-    "moveLeft": "Move {name} to the left"
+    "fromTeam": "From your team",
+    "columnActions": "Options for {name}",
+    "moveLeftShort": "Move left",
+    "moveRight": "Move right",
+    "removeShort": "Remove from comparison"
   },
   "quiz": {
     "title": "Who's that Pokémon?",
@@ -824,7 +828,6 @@
     "allGames": "All games (current values)",
     "type": "Type",
     "anyType": "Any type",
-    "sortLabel": "Sort by",
     "sort": {
       "name": "Name",
       "power": "Power",
@@ -841,8 +844,10 @@
     "learnEmpty": "Pick at least one move.",
     "learnResults": "No Pokémon learns all of them | {n} Pokémon learns all of them | {n} Pokémon learn all of them",
     "emptyTitle": "No moves found",
-    "sortAsc": "Ascending order (tap to reverse)",
-    "sortDesc": "Descending order (tap to reverse)"
+    "filters": "Move filters",
+    "allGamesShort": "All games",
+    "allGamesHint": "Current move values",
+    "anyCategory": "Any category"
   },
   "movePage": {
     "notFound": "Move not found.",
@@ -944,7 +949,9 @@
       "effort-drop": "EV drop",
       "other": "Other berries"
     },
-    "emptyTitle": "No items found"
+    "emptyTitle": "No items found",
+    "filters": "Item filters",
+    "anyPocket": "All pockets"
   },
   "itemPage": {
     "notFound": "Item not found.",
@@ -994,7 +1001,7 @@
     "title": "Natures and IVs",
     "natures": "Natures",
     "calculator": "IV calculator",
-    "naturesIntro": "Each nature raises one stat by 10% and lowers another by 10%. The 5 neutral ones are on the diagonal. Tap one to see its flavors.",
+    "naturesIntro": "Each nature raises one stat by 10% and lowers another by 10%. The 5 neutral ones are on the diagonal. Tap one to see its flavors and take it to the IV calculator.",
     "naturesCaption": "Natures: row is the raised stat, column the lowered one",
     "natureEffect": "+10% {up}, −10% {down}",
     "likes": "likes {flavor}",
@@ -1024,7 +1031,7 @@
     "evLimit": "At most 252 per stat and 510 in total.",
     "openCalculator": "Calculate IVs",
     "baseValue": "base {n}",
-    "useNature": "Use in the calculator"
+    "useNature": "Use in the IV calculator"
   },
   "capture": {
     "open": "Calculate catch chance",
@@ -1055,7 +1062,7 @@
   },
   "speed": {
     "title": "Speed tiers",
-    "intro": "Who moves first: every Pokémon's Speed at the chosen level, fastest first.",
+    "intro": "Who moves first, fastest to slowest. Max: 31 IVs and 252 EVs; Max+: also with a Speed-raising nature.",
     "level": "Level",
     "national": "National Pokédex",
     "scarf": "Choice Scarf (×1.5)",
@@ -1083,7 +1090,10 @@
     "trickRoom": "Trick Room (slowest first)",
     "empty": "No Pokémon with that name in the list.",
     "results": "No Pokémon | 1 Pokémon | {n} Pokémon",
-    "captionTrickRoom": "Speed at level {level} under Trick Room (slowest to fastest)"
+    "captionTrickRoom": "Speed at level {level} under Trick Room (slowest to fastest)",
+    "filters": "Speed list options",
+    "modifiers": "Modifiers",
+    "modifiersActive": "Modifiers ({n})"
   },
   "daily": {
     "title": "Pokémon of the day",

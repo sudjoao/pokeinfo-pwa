@@ -1,20 +1,33 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatPokemonName } from '@/utils/pokemon'
 import PokemonAvatar from '@/components/atoms/PokemonAvatar.vue'
 
-defineProps<{ items: readonly { id: number; name: string }[] }>()
+withDefaults(
+  defineProps<{
+    items: readonly { id: number; name: string }[]
+    /** Título da faixa (padrão: "Vistos recentemente"). */
+    title?: string
+    /** Mostra o "Limpar" (a faixa do time no Comparar não limpa nada). */
+    clearable?: boolean
+  }>(),
+  { title: undefined, clearable: true },
+)
 
 const emit = defineEmits<{ select: [id: number]; clear: [] }>()
 
 const { t } = useI18n()
+const titleId = useId()
 </script>
 
 <template>
-  <section class="recent-strip" :aria-labelledby="'recent-strip-title'">
+  <section class="recent-strip" :aria-labelledby="titleId">
     <div class="d-flex align-center justify-space-between mb-1">
-      <h2 id="recent-strip-title" class="text-title-small">{{ t('recent.title') }}</h2>
-      <v-btn variant="text" size="small" @click="emit('clear')">{{ t('common.clear') }}</v-btn>
+      <h2 :id="titleId" class="text-title-small">{{ title ?? t('recent.title') }}</h2>
+      <v-btn v-if="clearable" variant="text" size="small" @click="emit('clear')">{{
+        t('common.clear')
+      }}</v-btn>
     </div>
     <ul class="recent-strip__list">
       <li v-for="item in items" :key="item.id">

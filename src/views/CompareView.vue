@@ -10,9 +10,12 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import { gameContextFromQuery, gameContextQuery } from '@/utils/games'
 import { useI18n } from 'vue-i18n'
-import { mdiClose, mdiShareVariant, mdiSwapHorizontal } from '@mdi/js'
+import { mdiArrowLeft, mdiArrowRight, mdiClose, mdiDotsVertical, mdiShareVariant } from '@mdi/js'
 import { shareLink } from '@/composables/useShare'
 import { usePokedexStore } from '@/stores/pokedex'
+import { useTeamsStore } from '@/stores/teams'
+import { useRecentStore } from '@/stores/recent'
+import { savedGame } from '@/utils/lastGame'
 import { usePokemonData } from '@/composables/usePokemonData'
 import { focusPageTitle } from '@/composables/usePageFocus'
 import { STAT_NAMES, type PokemonType } from '@/types/pokemon'
@@ -23,9 +26,9 @@ import { attackMultiplier, battleTypes } from '@/utils/typeChart'
 import DetailLayout from '@/components/templates/DetailLayout.vue'
 import PokemonArtwork from '@/components/atoms/PokemonArtwork.vue'
 import TypeChip from '@/components/atoms/TypeChip.vue'
-import MultiplierBadge from '@/components/atoms/MultiplierBadge.vue'
 import EmptyState from '@/components/molecules/EmptyState.vue'
 import AppNotice from '@/components/molecules/AppNotice.vue'
+import RecentStrip from '@/components/molecules/RecentStrip.vue'
 
 const MAX_COMPARE = 3
 
@@ -127,13 +130,36 @@ const tableLoading = computed(
 )
 const tableError = computed(() => !pokemonData.table.value && !!pokemonData.error.value)
 
-/** Troca a coluna com a da esquerda (a ordem é a da URL, então o link compartilhado segue igual). */
-function moveLeft(index: number): void {
-  if (index <= 0) return
+/** Troca a coluna com a vizinha (a ordem é a da URL, então o link compartilhado segue igual). */
+function move(index: number, step: -1 | 1): void {
+  const other = index + step
+  if (other < 0 || other >= ids.value.length) return
   const next = [...ids.value]
-  ;[next[index - 1], next[index]] = [next[index]!, next[index - 1]!]
+  ;[next[other], next[index]] = [next[index]!, next[other]!]
   setIds(next)
 }
+
+const teams = useTeamsStore()
+const recent = useRecentStore()
+
+function pickItems(list: readonly number[]): { id: number; name: string }[] {
+  return list.flatMap((id) => {
+    const entry = store.entryOf(id)
+    return entry && !ids.value.includes(id) ? [{ id, name: entry.name }] : []
+  })
+}
+
+/**
+ * Atalhos para adicionar sem digitar: o time do jogo (o da ficha que abriu o Comparar ou o salvo na
+ * lista) e os vistos recentemente que não estão no time.
+ */
+const teamPicks = computed(() =>
+  pickItems(teams.teamOf(gameContextFromQuery(route.query)?.game.slug ?? savedGame()?.game)),
+)
+const recentPicks = computed(() => {
+  const inTeam = new Set(teamPicks.value.map((item) => item.id))
+  return pickItems(recent.pokemon.filter((id) => !inTeam.has(id))).slice(0, 12)
+})
 
 const notice = ref<string | null>(null)
 
@@ -163,6 +189,12 @@ function add(id: number | null): void {
   // No terceiro o campo some; o foco iria para o body.
   if (ids.value.length + 1 >= MAX_COMPARE) nextTick(focusPageTitle)
   search.value = null
+}
+
+/** Pelo atalho o botão tocado some da faixa: o foco vai para o título, e não para o body. */
+function addPick(id: number): void {
+  add(id)
+  nextTick(focusPageTitle)
 }
 
 function remove(id: number): void {
@@ -207,6 +239,23 @@ function goBack(): void {
         @update:model-value="add"
       />
 
+      <!-- Atalhos: no topo enquanto não há ninguém; depois descem para baixo da tabela. -->
+      <template v-if="!ids.length">
+        <RecentStrip
+          v-if="teamPicks.length"
+          :items="teamPicks"
+          :title="t('compare.fromTeam')"
+          :clearable="false"
+          @select="addPick"
+        />
+        <RecentStrip
+          v-if="recentPicks.length"
+          :items="recentPicks"
+          @select="addPick"
+          @clear="recent.clearPokemon"
+        />
+      </template>
+
       <p v-if="!ids.length" class="opacity-70">{{ t('compare.empty') }}</p>
 
       <EmptyState
@@ -221,7 +270,7 @@ function goBack(): void {
         <v-skeleton-loader aria-hidden="true" type="table-tbody" />
       </v-card>
 
-      <v-card v-else>
+      <v-card v-else class="compare-card">
         <v-card-text>
           <!-- Tabela de verdade: o leitor de tela anuncia "Ataque, Charizard: 84" ao navegar. -->
           <table class="compare">
@@ -237,46 +286,60 @@ function goBack(): void {
             <thead>
               <tr>
                 <td />
-                <th
-                  v-for="(column, index) in columns"
-                  :key="column.id"
-                  scope="col"
-                  class="compare__pokemon"
-                >
+                <td v-for="(column, index) in columns" :key="column.id" class="compare__art">
                   <v-btn
-                    :icon="mdiClose"
+                    icon
                     size="small"
                     variant="text"
-                    class="compare__remove"
-                    :aria-label="t('compare.remove', { name: column.name })"
-                    @click="remove(column.id)"
-                  />
-                  <v-btn
-                    v-if="index > 0"
-                    :icon="mdiSwapHorizontal"
-                    size="small"
-                    variant="text"
-                    class="compare__swap"
-                    :aria-label="t('compare.moveLeft', { name: column.name })"
-                    :title="t('compare.moveLeft', { name: column.name })"
-                    @click="moveLeft(index)"
-                  />
-                  <PokemonArtwork :id="column.id" alt="" :size="88" />
+                    class="compare__menu"
+                    :aria-label="t('compare.columnActions', { name: column.name })"
+                  >
+                    <v-icon :icon="mdiDotsVertical" />
+                    <v-menu activator="parent" location="bottom end">
+                      <v-list density="compact" role="menu" :aria-label="column.name">
+                        <v-list-item
+                          v-if="index > 0"
+                          :prepend-icon="mdiArrowLeft"
+                          role="menuitem"
+                          :title="t('compare.moveLeftShort')"
+                          @click="move(index, -1)"
+                        />
+                        <v-list-item
+                          v-if="index < columns.length - 1"
+                          :prepend-icon="mdiArrowRight"
+                          role="menuitem"
+                          :title="t('compare.moveRight')"
+                          @click="move(index, 1)"
+                        />
+                        <v-list-item
+                          :prepend-icon="mdiClose"
+                          role="menuitem"
+                          :title="t('compare.removeShort')"
+                          @click="remove(column.id)"
+                        />
+                      </v-list>
+                    </v-menu>
+                  </v-btn>
+                  <PokemonArtwork :id="column.id" alt="" :size="80" />
+                </td>
+              </tr>
+              <!-- O nome fica preso sob a barra ao rolar: dá para saber de quem é cada coluna. -->
+              <tr class="compare__sticky">
+                <td />
+                <th v-for="column in columns" :key="column.id" scope="col" class="compare__pokemon">
                   <RouterLink
                     :to="{ name: 'pokemon', params: { id: column.id }, query: contextQuery }"
                     class="compare__name"
                   >
                     {{ column.name }}
                   </RouterLink>
-                  <div class="d-flex flex-wrap justify-center ga-1 mt-1">
-                    <TypeChip
-                      v-for="type in column.types"
-                      :key="type"
-                      :type="type"
-                      size="x-small"
-                    />
-                  </div>
                 </th>
+              </tr>
+              <tr>
+                <td />
+                <td v-for="column in columns" :key="column.id" class="compare__types">
+                  <TypeChip v-for="type in column.types" :key="type" :type="type" size="x-small" />
+                </td>
               </tr>
             </thead>
             <tbody>
@@ -329,8 +392,7 @@ function goBack(): void {
                 <td v-for="column in columns" :key="column.id" class="compare__value">
                   <ul class="compare__weak">
                     <li v-for="entry in weaknesses(column.types)" :key="entry.type">
-                      <TypeChip :type="entry.type" size="x-small" />
-                      <MultiplierBadge :multiplier="entry.multiplier" />
+                      <TypeChip :type="entry.type" size="x-small" :multiplier="entry.multiplier" />
                     </li>
                     <li v-if="!weaknesses(column.types).length" class="opacity-70">—</li>
                   </ul>
@@ -341,8 +403,7 @@ function goBack(): void {
                 <td v-for="column in columns" :key="column.id" class="compare__value">
                   <ul class="compare__weak">
                     <li v-for="entry in resistances(column.types)" :key="entry.type">
-                      <TypeChip :type="entry.type" size="x-small" />
-                      <MultiplierBadge :multiplier="entry.multiplier" />
+                      <TypeChip :type="entry.type" size="x-small" :multiplier="entry.multiplier" />
                     </li>
                     <li v-if="!resistances(column.types).length" class="opacity-70">—</li>
                   </ul>
@@ -364,6 +425,22 @@ function goBack(): void {
           <p class="text-body-small opacity-70 mt-3 mb-0">{{ t('compare.bestHint') }}</p>
         </v-card-text>
       </v-card>
+
+      <template v-if="ids.length && ids.length < MAX_COMPARE">
+        <RecentStrip
+          v-if="teamPicks.length"
+          :items="teamPicks"
+          :title="t('compare.fromTeam')"
+          :clearable="false"
+          @select="addPick"
+        />
+        <RecentStrip
+          v-if="recentPicks.length"
+          :items="recentPicks"
+          @select="addPick"
+          @clear="recent.clearPokemon"
+        />
+      </template>
     </div>
     <AppNotice :text="notice" :timeout="2500" @close="notice = null" />
   </DetailLayout>
@@ -386,24 +463,50 @@ function goBack(): void {
   width: 24%;
 }
 
-.compare__pokemon {
+/* `clip` em vez do `hidden` do v-card: não vira contêiner de rolagem, e o sticky segue a página. */
+.compare-card {
+  overflow: clip;
+}
+
+.compare__art {
   position: relative;
+  text-align: center;
+}
+
+.compare__menu {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 1;
+}
+
+.compare__pokemon {
   text-align: center;
   font-weight: inherit;
 }
 
-.compare__remove {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
+.compare__types {
+  text-align: center;
+  line-height: 1;
 }
 
-.compare__swap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
+.compare__types > * {
+  margin: 2px;
+}
+
+/*
+ * A sombra sólida cobre os vãos do border-spacing (4 px nos lados, 8 px em cima e embaixo), senão
+ * as linhas que rolam por baixo aparecem entre as células presas.
+ */
+.compare__sticky > * {
+  position: sticky;
+  top: var(--v-layout-top, 0px);
+  z-index: 2;
+  background: rgb(var(--v-theme-surface));
+  box-shadow:
+    0 0 0 4px rgb(var(--v-theme-surface)),
+    0 -8px 0 rgb(var(--v-theme-surface)),
+    0 8px 0 rgb(var(--v-theme-surface));
 }
 
 .compare__name {
@@ -446,9 +549,6 @@ function goBack(): void {
 
 .compare__weak li {
   display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
+  max-width: 100%;
 }
 </style>

@@ -8,7 +8,7 @@ const EDGE = 24
 
 /** Áreas que rolam na horizontal: o gesto ali é rolagem, não troca de Pokémon. */
 const IGNORE =
-  '.v-slide-group, .v-table__wrapper, .v-tabs, .types-chart, .list-filters, input, textarea, .v-overlay'
+  '.v-slide-group, .v-table__wrapper, .v-tabs, .types-chart, .filter-chip-row, input, textarea, .v-overlay'
 
 /**
  * Gesto de deslizar para os lados (toque). Chama `onNext` ao deslizar para a esquerda e

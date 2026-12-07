@@ -711,18 +711,22 @@
     "summaryDefense": "Fraquezas: {weak}. Resistências: {resist}. Imunidades: {immune}.",
     "summaryAttack": "Super efetivo: {weak}. Pouco efetivo: {resist}. Sem efeito: {immune}.",
     "viewPokemon": "Ver Pokémon desse tipo | Ver Pokémon desses tipos",
-    "viewMoves": "Ver golpes do tipo {type}"
+    "viewMoves": "Ver golpes do tipo {type}",
+    "fromPokemon": "Usar os tipos de um Pokémon"
   },
   "compare": {
     "title": "Comparar",
     "add": "Adicionar Pokémon",
     "hint": "Até {n} Pokémon; busque por nome ou número.",
     "empty": "Escolha Pokémon acima para comparar stats, tipos, habilidades e fraquezas.",
-    "remove": "Remover {name} da comparação",
     "withThis": "Comparar com outro Pokémon",
     "bestHint": "Em destaque: o maior valor de cada linha.",
     "best": "maior",
-    "moveLeft": "Mover {name} para a esquerda"
+    "fromTeam": "Do seu time",
+    "columnActions": "Opções de {name}",
+    "moveLeftShort": "Mover para a esquerda",
+    "moveRight": "Mover para a direita",
+    "removeShort": "Remover da comparação"
   },
   "quiz": {
     "title": "Quem é esse Pokémon?",
@@ -824,7 +828,6 @@
     "allGames": "Todos os jogos (valores atuais)",
     "type": "Tipo",
     "anyType": "Qualquer tipo",
-    "sortLabel": "Ordenar por",
     "sort": {
       "name": "Nome",
       "power": "Poder",
@@ -841,8 +844,10 @@
     "learnEmpty": "Escolha pelo menos um golpe.",
     "learnResults": "Nenhum Pokémon aprende todos | {n} Pokémon aprende todos | {n} Pokémon aprendem todos",
     "emptyTitle": "Nenhum golpe encontrado",
-    "sortAsc": "Ordem crescente (toque para inverter)",
-    "sortDesc": "Ordem decrescente (toque para inverter)"
+    "filters": "Filtros de golpes",
+    "allGamesShort": "Todos os jogos",
+    "allGamesHint": "Valores atuais dos golpes",
+    "anyCategory": "Qualquer categoria"
   },
   "movePage": {
     "notFound": "Golpe não encontrado.",
@@ -944,7 +949,9 @@
       "effort-drop": "Reduz EVs",
       "other": "Outras berries"
     },
-    "emptyTitle": "Nenhum item encontrado"
+    "emptyTitle": "Nenhum item encontrado",
+    "filters": "Filtros de itens",
+    "anyPocket": "Todos os bolsos"
   },
   "itemPage": {
     "notFound": "Item não encontrado.",
@@ -994,7 +1001,7 @@
     "title": "Naturezas e IVs",
     "natures": "Naturezas",
     "calculator": "Calculadora de IV",
-    "naturesIntro": "Cada natureza aumenta um stat em 10% e diminui outro em 10%. Na diagonal ficam as 5 neutras. Toque numa para ver os sabores.",
+    "naturesIntro": "Cada natureza aumenta um stat em 10% e diminui outro em 10%. Na diagonal ficam as 5 neutras. Toque numa para ver os sabores e levá-la à calculadora de IV.",
     "naturesCaption": "Naturezas: linha é o stat que sobe, coluna o que desce",
     "natureEffect": "+10% {up}, −10% {down}",
     "likes": "gosta de {flavor}",
@@ -1024,7 +1031,7 @@
     "evLimit": "No máximo 252 por stat e 510 no total.",
     "openCalculator": "Calcular IVs",
     "baseValue": "base {n}",
-    "useNature": "Usar na calculadora"
+    "useNature": "Usar na calculadora de IV"
   },
   "capture": {
     "open": "Calcular chance de captura",
@@ -1055,7 +1062,7 @@
   },
   "speed": {
     "title": "Velocidade",
-    "intro": "Quem age primeiro: a Velocidade de cada Pokémon no nível escolhido, do mais rápido ao mais lento.",
+    "intro": "Quem age primeiro, do mais rápido ao mais lento. Máx: 31 IV e 252 EV; Máx+: também com natureza que aumenta a Velocidade.",
     "level": "Nível",
     "national": "Pokédex Nacional",
     "scarf": "Choice Scarf (×1,5)",
@@ -1083,7 +1090,10 @@
     "trickRoom": "Trick Room (mais lento primeiro)",
     "empty": "Nenhum Pokémon com esse nome na lista.",
     "results": "Nenhum Pokémon | 1 Pokémon | {n} Pokémon",
-    "captionTrickRoom": "Velocidade no nível {level}, sob Trick Room (do mais lento ao mais rápido)"
+    "captionTrickRoom": "Velocidade no nível {level}, sob Trick Room (do mais lento ao mais rápido)",
+    "filters": "Opções da lista de velocidade",
+    "modifiers": "Modificadores",
+    "modifiersActive": "Modificadores ({n})"
   },
   "daily": {
     "title": "Pokémon do dia",

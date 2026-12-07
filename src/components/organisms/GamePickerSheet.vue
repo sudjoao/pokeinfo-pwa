@@ -13,6 +13,11 @@ const props = defineProps<{
   selected: string | null
   /** Últimos jogos escolhidos (fora o atual), num bloco no topo: os atuais ficam no fim da lista. */
   recent?: readonly Game[]
+  /** Textos da opção "todos" (null), quando a tela chama de outro jeito ('' tira o subtítulo). */
+  allTitle?: string
+  allSubtitle?: string
+  /** Esconde a opção "todos" (telas em que o jogo é obrigatório). */
+  hideAll?: boolean
 }>()
 
 const emit = defineEmits<{ select: [slug: string | null] }>()
@@ -61,12 +66,13 @@ watch(open, async (value) => {
         :aria-label="t('home.chooseGame')"
       >
         <v-list-item
+          v-if="!hideAll"
           :active="selected === null"
           role="radio"
           :aria-checked="selected === null"
           :prepend-icon="mdiEarth"
-          :title="t('home.allGames')"
-          :subtitle="t('home.nationalDex')"
+          :title="allTitle ?? t('home.allGames')"
+          :subtitle="allSubtitle === '' ? undefined : (allSubtitle ?? t('home.nationalDex'))"
           color="primary"
           rounded="lg"
           @click="choose(null)"

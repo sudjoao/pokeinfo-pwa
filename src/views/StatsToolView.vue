@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import { computed, onActivated, onMounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onActivated,
+  onMounted,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { mdiArrowRight } from '@mdi/js'
 import { STAT_NAMES, type StatName } from '@/types/pokemon'
 import { usePokedexStore } from '@/stores/pokedex'
 import { usePokemonData } from '@/composables/usePokemonData'
@@ -79,11 +89,21 @@ watch([tab, pokemonId], () => {
 const selectedNature = ref<string | null>(null)
 const highlighted = computed(() => findNature(selectedNature.value))
 
-/** Leva a natureza escolhida na tabela para a calculadora. */
+const pokemonField = useTemplateRef<{ $el: HTMLElement }>('pokemonField')
+const table = useTemplateRef<{ $el: HTMLElement }>('table')
+
+/**
+ * Leva a natureza escolhida na tabela para a calculadora. O botão some com a troca de aba: o foco vai
+ * para o próximo passo (o Pokémon, ou a tabela se ele já foi escolhido).
+ */
 function useNature(): void {
   if (!highlighted.value) return
   natureSlug.value = highlighted.value.slug
   tab.value = 'iv'
+  nextTick(() => {
+    const target = pokemonId.value ? table.value?.$el : pokemonField.value?.$el
+    target?.querySelector<HTMLInputElement>('input')?.focus()
+  })
 }
 
 function statShort(stat: StatName): string {
@@ -101,6 +121,15 @@ function flavorLabel(flavor: string | null): string {
 const pokemonItems = computed(() =>
   pokedex.index.map((entry) => ({ value: entry.id, title: pickerLabel(entry.id, entry.name) })),
 )
+
+/**
+ * Escolher o Pokémon na mão leva o foco ao primeiro campo da tabela (o stat do jogo, ou o IV), que
+ * é o que se digita em seguida. Pela URL (vindo da ficha) o foco fica no título, como nas outras telas.
+ */
+function pickPokemon(id: number | null): void {
+  pokemonId.value = id
+  if (id) nextTick(() => table.value?.$el.querySelector<HTMLInputElement>('input')?.focus())
+}
 
 const base = computed<Record<StatName, number> | null>(() => {
   const row = pokemonId.value ? pokemonData.table.value?.rows[pokemonId.value] : undefined
@@ -284,7 +313,14 @@ function goBack(): void {
               </template>
               <template v-else>{{ t('statsTool.neutralLong') }}</template>
             </p>
-            <v-btn v-if="highlighted" variant="tonal" size="small" class="mt-3" @click="useNature">
+            <v-btn
+              v-if="highlighted"
+              color="primary"
+              variant="flat"
+              class="bg-primary-safe mt-3"
+              :append-icon="mdiArrowRight"
+              @click="useNature"
+            >
               {{ t('statsTool.useNature') }}
             </v-btn>
           </v-card-text>
@@ -299,13 +335,15 @@ function goBack(): void {
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
-              v-model="pokemonId"
+              ref="pokemonField"
+              :model-value="pokemonId"
               :items="pokemonItems"
               :label="t('statsTool.pokemon')"
               density="compact"
               variant="outlined"
               hide-details
               auto-select-first
+              @update:model-value="pickPokemon"
             >
               <template #prepend-inner>
                 <PokemonAvatar v-if="pokemonId" :id="pokemonId" name="" :size="28" decorative />
@@ -372,7 +410,7 @@ function goBack(): void {
           <v-skeleton-loader aria-hidden="true" type="table-tbody" />
         </v-card>
         <v-card v-else>
-          <v-table density="compact" class="stats-tool__table">
+          <v-table ref="table" density="compact" class="stats-tool__table">
             <caption class="d-sr-only">
               {{
                 t('statsTool.calculator')
@@ -381,8 +419,8 @@ function goBack(): void {
             <thead>
               <tr>
                 <th scope="col">{{ t('statsTool.stat') }}</th>
-                <th scope="col">{{ t('statsTool.ev') }}</th>
                 <th scope="col">{{ mode === 'iv' ? t('statsTool.actual') : t('statsTool.iv') }}</th>
+                <th scope="col">{{ t('statsTool.ev') }}</th>
                 <th scope="col" class="text-end">
                   {{ mode === 'iv' ? t('statsTool.iv') : t('statsTool.actual') }}
                 </th>
@@ -406,16 +444,6 @@ function goBack(): void {
                 </th>
                 <td>
                   <input
-                    v-model.number="evs[name]"
-                    type="number"
-                    min="0"
-                    max="252"
-                    class="stats-tool__input"
-                    :aria-label="t('statsTool.evFor', { stat: t(`stat.${name}`) })"
-                  />
-                </td>
-                <td>
-                  <input
                     v-if="mode === 'iv'"
                     v-model.number="actual[name]"
                     type="number"
@@ -431,6 +459,16 @@ function goBack(): void {
                     max="31"
                     class="stats-tool__input"
                     :aria-label="t('statsTool.ivFor', { stat: t(`stat.${name}`) })"
+                  />
+                </td>
+                <td>
+                  <input
+                    v-model.number="evs[name]"
+                    type="number"
+                    min="0"
+                    max="252"
+                    class="stats-tool__input"
+                    :aria-label="t('statsTool.evFor', { stat: t(`stat.${name}`) })"
                   />
                 </td>
                 <td class="text-end stats-tool__num font-weight-medium">

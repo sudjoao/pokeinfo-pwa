@@ -69,23 +69,29 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   habilidades vêm de uma tabela gerada (~26 KB gz) baixada só quando algum desses filtros é usado.
 - **Favoritos**: coração no detalhe; o menu tem o atalho "Favoritos" (`/?fav=1`).
 - **Calculadora de tipos** (`/types`): defesa (até 2 tipos), ataque (1 tipo) e a tabela 18×18, com as
-  tabelas da 1ª geração, da 2ª à 5ª e da 6ª em diante; tudo na URL para compartilhar o cálculo.
+  tabelas da 1ª geração, da 2ª à 5ª e da 6ª em diante; tudo na URL para compartilhar o cálculo. Na
+  defesa, "Usar os tipos de um Pokémon" preenche os tipos de quem foi escolhido.
 - **Comparar** (`/compare?ids=6,9,3`): até 3 Pokémon lado a lado (stats com o maior destacado, total,
-  altura, peso, habilidades e fraquezas). O detalhe tem um botão que já abre a comparação com ele.
-- **Golpes** (`/moves`): todos os golpes aprendíveis com busca, filtro por tipo e categoria e
-  ordenação por poder, precisão ou PP, com os valores do jogo escolhido. O modo **Quem aprende**
+  altura, peso, habilidades e fraquezas, com o multiplicador dentro da chip do tipo). O nome de cada
+  coluna fica preso no topo ao rolar, e o menu ⋮ da coluna move ou remove. Atalhos "Do seu time" e
+  "Vistos recentemente" adicionam com um toque. O detalhe tem um botão que já abre a comparação.
+- **Golpes** (`/moves`): todos os golpes aprendíveis com busca e uma linha de chips (jogo, tipo,
+  categoria e ordenação por poder, precisão ou PP), com os valores do jogo escolhido; o cabeçalho
+  da tabela fica preso ao rolar. O modo **Quem aprende**
   cruza até 4 golpes num jogo (Earthquake + Ice Beam em Scarlet/Violet). A página do golpe
   (`/move/:slug`) tem efeito, chance de efeito secundário, prioridade, alvo, TM do jogo, histórico
   de valores e quem aprende por nível, TM, ovo e tutor. Os learnsets vêm de arquivos gerados, um por
   jogo, baixados só quando aquele jogo é pedido.
-- **Itens e berries** (`/items`, `/item/:slug`): os ~1.600 itens dos jogos por bolso, com busca;
+- **Itens e berries** (`/items`, `/item/:slug`): os ~1.600 itens dos jogos, com busca e chips de
+  jogo e bolso;
   cada item mostra efeito, preço, Fling e quem segura na natureza; berries têm firmeza, sabores,
   crescimento e Natural Gift.
 - **Naturezas e IVs** (`/stats`): tabela 5×5 das naturezas com os sabores e uma calculadora que, com
   nível, natureza, EVs e os stats do jogo, dá a faixa de cada IV (estreitada pela característica),
-  ou faz o inverso.
+  ou faz o inverso. Tocar uma natureza na tabela leva ela para a calculadora.
 - **Velocidade** (`/speed`): speed tiers no nível 50 ou 100 (mín, neutro, máx, máx com natureza),
-  com Choice Scarf, Tailwind e estágios, por jogo, e o time destacado (atalho no painel do time).
+  por jogo, e o time destacado (atalho no painel do time). Chips de nível, "Modificadores" (Choice
+  Scarf, Tailwind, paralisia e estágios, num painel), Trick Room e jogo.
 - **Pokémon do dia** (`/daily`): adivinhe o Pokémon em até 8 palpites com pistas de geração, tipos,
   altura, peso e total de stats. O mesmo para todos no mesmo dia, sem servidor (a data escolhe uma
   posição numa permutação fixa das 1.025 espécies); resultado em emojis para compartilhar,

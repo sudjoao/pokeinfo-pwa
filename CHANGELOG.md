@@ -7,6 +7,30 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Comparar: atalhos "Do seu time" e "Vistos recentemente" para adicionar Pokémon com um toque, sem
+  digitar.
+- Calculadora de tipos: "Usar os tipos de um Pokémon" preenche a defesa com os tipos de quem você
+  escolher.
+
+### Alterado
+
+- Golpes, Itens e Velocidade: os filtros viraram uma linha de chips, como na Pokédex (jogo, tipo,
+  categoria, bolso, nível, ordenação), e a lista aparece bem mais acima. Na Velocidade, Choice
+  Scarf, Tailwind, paralisia e estágio ficam em "Modificadores", e Trick Room é uma chip.
+- Golpes e Velocidade: o cabeçalho da tabela fica preso no topo ao rolar.
+- Velocidade: o que significam "Máx" e "Máx+" está no começo da tela, não só no fim da lista.
+- Comparar: o nome de cada Pokémon fica preso no topo ao rolar, o multiplicador ("2×", "½") fica
+  dentro da chip do tipo, e mover ou remover uma coluna está num menu com texto (⋮).
+- Naturezas e IVs: na calculadora, o stat do jogo vem antes do EV, e escolher o Pokémon já leva ao
+  primeiro campo. O botão que leva a natureza tocada para a calculadora ficou em destaque.
+- Itens sem imagem mostram uma bolsa no lugar do espaço vazio.
+
+### Corrigido
+
+- Menus de ordenação e de filtro são anunciados como menus de opções pelo leitor de tela.
+
 ## [1.23.0] - 2026-12-07
 
 ### Alterado
