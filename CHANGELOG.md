@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [2.0.0] - 2026-12-07
+
 ### Adicionado
 
 - Logo própria do PokeInfo: um "P" branco com a lente azul de um aparelho de consulta e um brilho,
@@ -977,7 +979,8 @@ Primeira versão estável da Pokédex em formato de PWA, consumindo a [PokéAPI]
 - As marcações de captura ficam só no aparelho, sem sincronização entre dispositivos.
 - Os gritos vêm só em `.ogg`; em navegadores sem suporte o botão de som não aparece.
 
-[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.25.0...HEAD
+[Não lançado]: https://github.com/sudjoao/pokeinfo-pwa/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.25.0...v2.0.0
 [1.25.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/sudjoao/pokeinfo-pwa/compare/v1.22.0...v1.23.0
