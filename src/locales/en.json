@@ -618,7 +618,8 @@
     "groupCollection": "Collection",
     "groupReference": "Reference",
     "groupCalculators": "Calculators",
-    "settings": "Settings"
+    "settings": "Settings",
+    "dailyPending": "(today's challenge not played yet)"
   },
   "backup": {
     "title": "Data backup",
@@ -662,7 +663,6 @@
     "asc": "Ascending",
     "desc": "Descending",
     "favorites": "Favorites only",
-    "generation": "Generation",
     "category": "Category",
     "weakTo": "Weak to",
     "weakToHint": "Pokémon that take super effective damage from this type.",
@@ -741,7 +741,7 @@
     "rightAnswer": "right answer",
     "yourAnswer": "your answer",
     "open": "Open page",
-    "allGenerations": "All"
+    "autoAdvance": "Auto-advance when right"
   },
   "shiny": {
     "title": "Shiny in {game}",
@@ -1140,7 +1140,31 @@
     "streak": "Streak",
     "best": "Best",
     "distribution": "Guesses to win",
-    "distributionRow": "Guess {n}: no wins | Guess {n}: 1 win | Guess {n}: {count} wins"
+    "distributionRow": "Guess {n}: no wins | Guess {n}: 1 win | Guess {n}: {count} wins",
+    "short": {
+      "generation": "Gen",
+      "height": "Ht (m)",
+      "weight": "Wt (kg)"
+    },
+    "knowledge": {
+      "title": "What you know so far",
+      "between": "between {a} and {b}",
+      "above": "more than {a}",
+      "below": "less than {a}",
+      "types": "Types",
+      "none": "none",
+      "hasSecond": "has a 2nd type",
+      "notType": "Not"
+    },
+    "help": {
+      "title": "How to play",
+      "right": "Same as the answer.",
+      "swapped": "The answer has this type, but in the other slot.",
+      "wrong": "The answer doesn't have this type.",
+      "higher": "The answer is higher: newer generation, taller, heavier or with more stats.",
+      "lower": "The answer is lower.",
+      "hints": "After {cry} misses you can hear the cry; after {silhouette}, the silhouette shows up. \"What you know so far\" sums up the clues from every guess."
+    }
   },
   "recent": {
     "title": "Recently viewed",

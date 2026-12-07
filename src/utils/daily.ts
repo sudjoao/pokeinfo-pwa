@@ -123,6 +123,82 @@ export function emojiGrid(clues: readonly DailyClues[]): string {
     .join('\n')
 }
 
+/**
+ * Faixa de um valor da resposta deduzida dos palpites: maior que `above`, menor que `below`, ou
+ * exatamente `exact`. Os limites são exclusivos (o palpite com a seta já não é a resposta).
+ */
+export interface ClueRange {
+  above: number | null
+  below: number | null
+  exact: number | null
+}
+
+/** Tudo o que os palpites já disseram sobre a resposta, para o resumo "O que você já sabe". */
+export interface DailyKnowledge {
+  generation: ClueRange
+  height: ClueRange
+  weight: ClueRange
+  total: ClueRange
+  /** Tipo de cada posição: o tipo, null (2º tipo: nenhum) ou undefined (ainda não se sabe). */
+  types: [string | undefined, string | null | undefined]
+  /** Tem dois tipos (um palpite de tipo único errou o 2º); null se ainda não se sabe. */
+  dualType: boolean | null
+  /** Tipos que a resposta não tem, na ordem em que foram descartados. */
+  excluded: string[]
+}
+
+function narrow(range: ClueRange, value: number, clue: Direction): ClueRange {
+  if (clue === 'equal') return { above: null, below: null, exact: value }
+  if (range.exact !== null) return range
+  if (clue === 'higher')
+    return { ...range, above: range.above === null ? value : Math.max(range.above, value) }
+  return { ...range, below: range.below === null ? value : Math.min(range.below, value) }
+}
+
+const OPEN: ClueRange = { above: null, below: null, exact: null }
+
+export function dailyKnowledge(
+  guesses: readonly { facts: DailyFacts; clues: DailyClues }[],
+): DailyKnowledge {
+  const knowledge: DailyKnowledge = {
+    generation: OPEN,
+    height: OPEN,
+    weight: OPEN,
+    total: OPEN,
+    types: [undefined, undefined],
+    dualType: null,
+    excluded: [],
+  }
+  for (const { facts, clues } of guesses) {
+    knowledge.generation = narrow(knowledge.generation, facts.generation, clues.generation)
+    knowledge.height = narrow(knowledge.height, facts.height, clues.height)
+    knowledge.weight = narrow(knowledge.weight, facts.weight, clues.weight)
+    knowledge.total = narrow(knowledge.total, facts.total, clues.total)
+    const slotClues = [clues.type1, clues.type2] as const
+    for (const slot of [0, 1] as const) {
+      const type = facts.types[slot]
+      const other = slot === 0 ? 1 : 0
+      const clue = slotClues[slot]
+      if (clue === 'correct') {
+        if (slot === 0) knowledge.types[0] = type ?? undefined
+        else {
+          knowledge.types[1] = type
+          knowledge.dualType = type !== null
+        }
+      } else if (clue === 'swapped' && type) {
+        // O tipo está na outra posição da resposta.
+        knowledge.types[other] = type
+        if (other === 1) knowledge.dualType = true
+      } else if (clue === 'wrong') {
+        if (type === null) knowledge.dualType = true
+        else if (!knowledge.excluded.includes(type)) knowledge.excluded.push(type)
+      }
+    }
+  }
+  if (knowledge.dualType === false) knowledge.types[1] = null
+  return knowledge
+}
+
 export interface DailyStats {
   played: number
   won: number

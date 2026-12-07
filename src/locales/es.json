@@ -618,7 +618,8 @@
     "groupCollection": "Colección",
     "groupReference": "Consulta",
     "groupCalculators": "Calculadoras",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "dailyPending": "(reto de hoy aún sin jugar)"
   },
   "backup": {
     "title": "Copia de seguridad",
@@ -662,7 +663,6 @@
     "asc": "Ascendente",
     "desc": "Descendente",
     "favorites": "Solo favoritos",
-    "generation": "Generación",
     "category": "Categoría",
     "weakTo": "Débil contra",
     "weakToHint": "Quien recibe daño súper eficaz de este tipo.",
@@ -741,7 +741,7 @@
     "rightAnswer": "respuesta correcta",
     "yourAnswer": "tu respuesta",
     "open": "Ver ficha",
-    "allGenerations": "Todas"
+    "autoAdvance": "Avanzar solo al acertar"
   },
   "shiny": {
     "title": "Variocolor en {game}",
@@ -1140,7 +1140,31 @@
     "streak": "Racha",
     "best": "Récord",
     "distribution": "Intentos hasta acertar",
-    "distributionRow": "Intento {n}: ninguna victoria | Intento {n}: 1 victoria | Intento {n}: {count} victorias"
+    "distributionRow": "Intento {n}: ninguna victoria | Intento {n}: 1 victoria | Intento {n}: {count} victorias",
+    "short": {
+      "generation": "Gen.",
+      "height": "Alt. (m)",
+      "weight": "Peso (kg)"
+    },
+    "knowledge": {
+      "title": "Lo que ya sabes",
+      "between": "entre {a} y {b}",
+      "above": "más de {a}",
+      "below": "menos de {a}",
+      "types": "Tipos",
+      "none": "ninguno",
+      "hasSecond": "tiene un 2.º tipo",
+      "notType": "No es"
+    },
+    "help": {
+      "title": "Cómo jugar",
+      "right": "Igual a la respuesta.",
+      "swapped": "La respuesta tiene ese tipo, pero en la otra posición.",
+      "wrong": "La respuesta no tiene ese tipo.",
+      "higher": "La respuesta es mayor: generación más nueva, más alta, más pesada o con más estadísticas.",
+      "lower": "La respuesta es menor.",
+      "hints": "Tras {cry} fallos puedes oír el grito; tras {silhouette}, aparece la silueta. \"Lo que ya sabes\" junta las pistas de todos los intentos."
+    }
   },
   "recent": {
     "title": "Vistos recientemente",

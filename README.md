@@ -95,9 +95,13 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
 - **Pokémon do dia** (`/daily`): adivinhe o Pokémon em até 8 palpites com pistas de geração, tipos,
   altura, peso e total de stats. O mesmo para todos no mesmo dia, sem servidor (a data escolhe uma
   posição numa permutação fixa das 1.025 espécies); resultado em emojis para compartilhar,
-  estatísticas salvas e no backup, e modo treino.
-- **Quem é esse Pokémon?** (`/quiz`): silhueta com 4 opções, grito como dica, filtro por geração,
-  sequência e recorde salvo no aparelho. O menu também tem "Pokémon aleatório".
+  estatísticas salvas e no backup, e modo treino. Os palpites ficam numa tabela compacta (uma linha
+  cada) e o card "O que você já sabe" junta as pistas (faixas e tipos descartados); as regras e a
+  legenda ficam em "Como jogar" (?). Enquanto o desafio do dia não termina, o item no menu tem um
+  ponto.
+- **Quem é esse Pokémon?** (`/quiz`): silhueta com 4 opções, grito como dica, chip de geração
+  (o mesmo sheet da Home), sequência e recorde no canto da imagem, salvos no aparelho. Ao acertar,
+  a próxima pergunta vem sozinha em 1,5 s (dá para desligar). O menu também tem "Pokémon aleatório".
 - **Team builder** (aba "Time" da Home, `/?tab=team`): monte um time de até 6 Pokémon tocando nos
   cards da mesma listagem filtrada (jogo, Pokédex, versão, tipo, busca, capturados), numa grade
   compacta de 3 colunas no celular. No celular, uma bandeja fixa no rodapé

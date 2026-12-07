@@ -7,6 +7,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Pokémon do dia: o card "O que você já sabe" junta as pistas de todos os palpites (geração entre X
+  e Y, faixas de altura, peso e total, tipos achados e descartados).
+- Pokémon do dia: botão "Como jogar" (?) com as regras e a legenda das cores e setas.
+- Menu: um ponto ao lado de "Pokémon do dia" enquanto o desafio de hoje não termina.
+- Quiz: ao acertar, a próxima pergunta vem sozinha em 1,5 s, com uma barra no botão "Próximo". Dá
+  para desligar em "Avançar sozinho ao acertar".
+
+### Alterado
+
+- Pokémon do dia: cada palpite é uma linha compacta com seis células coloridas, e não mais um card
+  grande. Oito palpites cabem numa tela. As regras só aparecem antes do primeiro palpite e em
+  "Como jogar".
+- Quiz: a geração é uma chip que abre o mesmo painel da Pokédex, sequência e recorde ficam no canto
+  da imagem, e "Próximo" é um botão grande logo abaixo das alternativas.
+
 ## [1.24.0] - 2026-12-07
 
 ### Adicionado

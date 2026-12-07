@@ -19,6 +19,11 @@ import { useRoute, type RouteLocationNormalizedLoaded, type RouteLocationRaw } f
 
 const open = defineModel<boolean>({ required: true })
 
+defineProps<{
+  /** O desafio de hoje do Pokémon do dia ainda não foi terminado: um ponto avisa no item. */
+  dailyPending?: boolean
+}>()
+
 const emit = defineEmits<{
   openSettings: []
   random: []
@@ -143,11 +148,18 @@ function then(action: () => void): void {
       <v-list-subheader>{{ t('menu.groupGames') }}</v-list-subheader>
       <v-list-item
         :prepend-icon="mdiCalendarStar"
-        :title="t('menu.daily')"
         :to="{ name: 'daily' }"
         rounded="lg"
         @click="open = false"
-      />
+      >
+        <v-list-item-title>
+          {{ t('menu.daily') }}
+          <template v-if="dailyPending">
+            <span class="app-menu__dot" aria-hidden="true" />
+            <span class="d-sr-only">{{ t('menu.dailyPending') }}</span>
+          </template>
+        </v-list-item-title>
+      </v-list-item>
       <v-list-item
         :prepend-icon="mdiHelpCircleOutline"
         :title="t('menu.quiz')"
@@ -192,6 +204,16 @@ function then(action: () => void): void {
 
 .app-menu__list :deep(.v-list-item__spacer) {
   width: 20px !important;
+}
+
+.app-menu__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  background: rgb(var(--v-theme-primary));
+  vertical-align: middle;
 }
 
 .app-menu__list :deep(.v-list-subheader) {

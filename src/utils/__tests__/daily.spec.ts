@@ -4,6 +4,7 @@ import {
   EMPTY_STATS,
   compareFacts,
   dailyAnswer,
+  dailyKnowledge,
   dailyOrder,
   dayKey,
   dayNumber,
@@ -84,5 +85,49 @@ describe('estatísticas', () => {
     expect(stats.streak).toBe(1)
     stats = recordResult(stats, '2026-10-28', false, 8)
     expect(stats).toMatchObject({ played: 4, won: 3, streak: 0, best: 2 })
+  })
+})
+
+describe('dailyKnowledge', () => {
+  const facts = (
+    id: number,
+    generation: number,
+    types: [string, string | null],
+    height: number,
+    weight: number,
+    total: number,
+  ): DailyFacts => ({ id, generation, types, height, weight, total })
+  // Resposta: Gible (4ª, Dragon/Ground, 0,7 m, 20,5 kg, 300).
+  const gible = facts(443, 4, ['dragon', 'ground'], 7, 205, 300)
+  const play = (...guesses: DailyFacts[]) =>
+    dailyKnowledge(guesses.map((guess) => ({ facts: guess, clues: compareFacts(guess, gible) })))
+
+  it('estreita as faixas com as setas e para no valor exato', () => {
+    const pikachu = facts(25, 1, ['electric', null], 4, 60, 320)
+    const garchomp = facts(445, 4, ['dragon', 'ground'], 19, 950, 600)
+    const result = play(pikachu, garchomp)
+    expect(result.generation).toEqual({ above: null, below: null, exact: 4 })
+    expect(result.height).toEqual({ above: 4, below: 19, exact: null })
+    expect(result.weight).toEqual({ above: 60, below: 950, exact: null })
+    expect(result.total).toEqual({ above: null, below: 320, exact: null })
+  })
+
+  it('descarta tipos errados, acha os certos e os trocados de posição', () => {
+    const pikachu = facts(25, 1, ['electric', null], 4, 60, 320)
+    const result = play(pikachu)
+    expect(result.excluded).toEqual(['electric'])
+    expect(result.dualType).toBe(true)
+    expect(result.types).toEqual([undefined, undefined])
+
+    const trapinch = facts(328, 3, ['ground', null], 7, 150, 290)
+    expect(play(trapinch).types).toEqual([undefined, 'ground'])
+  })
+
+  it('tipo único confirmado: o 2º tipo é nenhum', () => {
+    const answer = facts(4, 1, ['fire', null], 6, 85, 309)
+    const vulpix = facts(37, 1, ['fire', null], 6, 99, 299)
+    const result = dailyKnowledge([{ facts: vulpix, clues: compareFacts(vulpix, answer) }])
+    expect(result.types).toEqual(['fire', null])
+    expect(result.dualType).toBe(false)
   })
 })

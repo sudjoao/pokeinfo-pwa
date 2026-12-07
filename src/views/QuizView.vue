@@ -1,19 +1,33 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { mdiCheck, mdiClose, mdiOpenInNew, mdiVolumeHigh } from '@mdi/js'
+import { mdiCheck, mdiClose, mdiFire, mdiOpenInNew, mdiTrophyOutline, mdiVolumeHigh } from '@mdi/js'
 import { usePokedexStore } from '@/stores/pokedex'
 import { useCry } from '@/composables/useCry'
 import { useShortcut } from '@/composables/useShortcut'
 import { usePokemonData } from '@/composables/usePokemonData'
-import { GENERATIONS } from '@/utils/advancedFilters'
+import { useMountOnOpen } from '@/composables/useMountOnOpen'
 import { formatPokemonName, preloadArtwork } from '@/utils/pokemon'
 import { readStorage, writeStorage } from '@/utils/storage'
 import type { PokemonIndexEntry } from '@/types/pokemon'
 import DetailLayout from '@/components/templates/DetailLayout.vue'
 import PokemonArtwork from '@/components/atoms/PokemonArtwork.vue'
 import EmptyState from '@/components/molecules/EmptyState.vue'
+import GenerationFilterChip from '@/components/molecules/GenerationFilterChip.vue'
+
+const GenerationPickerSheet = defineAsyncComponent(
+  () => import('@/components/organisms/GenerationPickerSheet.vue'),
+)
 
 const BEST_KEY = 'pokeinfo:quiz-best:v1'
 /** Só espécies (formas padrão): as formas alternativas confundem o "quem é". */
@@ -38,6 +52,47 @@ const generations = ref<number[]>(
   ),
 )
 watch(generations, (value) => writeStorage(GENERATIONS_KEY, value))
+
+const generationsOpen = ref(false)
+const generationsMounted = useMountOnOpen(generationsOpen)
+
+function toggleGeneration(gen: number): void {
+  generations.value = generations.value.includes(gen)
+    ? generations.value.filter((value) => value !== gen)
+    : [...generations.value, gen].sort((a, b) => a - b)
+}
+
+/** Quantas espécies estrearam em cada geração (o sheet mostra o tamanho do sorteio). */
+const generationCounts = computed<Record<number, number> | null>(() => {
+  const rows = pokemonData.table.value?.rows
+  if (!rows) return null
+  const counts: Record<number, number> = {}
+  for (const entry of store.index) {
+    const gen = entry.id <= LAST_SPECIES ? rows[entry.id]?.[8] : undefined
+    if (typeof gen === 'number') counts[gen] = (counts[gen] ?? 0) + 1
+  }
+  return counts
+})
+
+/**
+ * Avançar sozinho depois de um acerto (no erro fica parado, para ver a resposta). Dá para desligar:
+ * quem lê com calma ou usa leitor de tela pode preferir o botão.
+ */
+const AUTO_KEY = 'pokeinfo:quiz-auto:v1'
+const AUTO_DELAY = 1500
+const autoAdvance = ref(readStorage<boolean>(AUTO_KEY) ?? true)
+watch(autoAdvance, (value) => writeStorage(AUTO_KEY, value))
+let autoTimer: ReturnType<typeof setTimeout> | undefined
+const advancing = ref(false)
+
+function cancelAuto(): void {
+  clearTimeout(autoTimer)
+  advancing.value = false
+}
+watch(autoAdvance, (on) => {
+  if (!on) cancelAuto()
+})
+onBeforeUnmount(cancelAuto)
 
 const pool = computed<PokemonIndexEntry[]>(() => {
   const rows = pokemonData.table.value?.rows
@@ -84,6 +139,7 @@ function next(): void {
   answer.value = target
   choices.value = [target, ...others].sort(() => Math.random() - 0.5)
   guess.value = null
+  cancelAuto()
   prepareUpcoming(list, target.id)
 }
 
@@ -97,6 +153,10 @@ function choose(entry: PokemonIndexEntry): void {
     if (streak.value > best.value) {
       best.value = streak.value
       writeStorage(BEST_KEY, best.value)
+    }
+    if (autoAdvance.value) {
+      advancing.value = true
+      autoTimer = setTimeout(nextQuestion, AUTO_DELAY)
     }
   } else {
     streak.value = 0
@@ -132,8 +192,6 @@ watch([() => store.index.length, generations, () => pokemonData.table.value], ()
   if (!answer.value || !pool.value.some((entry) => entry.id === answer.value?.id)) next()
 })
 
-/** Nenhuma geração marcada = todas; a chip "Todas" mostra isso e limpa a escolha. */
-const allGenerations = computed(() => generations.value.length === 0)
 onMounted(next)
 
 const correct = computed(() => revealed.value && guess.value === answer.value?.id)
@@ -147,48 +205,24 @@ function goBack(): void {
 <template>
   <DetailLayout :title="t('quiz.title')" @back="goBack">
     <div class="quiz d-flex flex-column ga-4">
-      <fieldset class="quiz__generations">
-        <legend class="text-label-large mb-1">{{ t('filters.generation') }}</legend>
-        <div class="d-flex align-start flex-wrap">
-          <!-- Fora do grupo: dentro dele o toque também mexeria na seleção das gerações. -->
-          <v-chip
-            filter
-            variant="outlined"
-            size="small"
-            role="button"
-            class="ma-1"
-            :class="{ 'text-primary-safe': allGenerations }"
-            :model-value="allGenerations"
-            :aria-pressed="allGenerations"
-            @click="generations = []"
-          >
-            {{ t('quiz.allGenerations') }}
-          </v-chip>
-          <v-chip-group
-            v-model="generations"
-            multiple
-            column
-            selected-class="text-primary-safe"
-            class="flex-grow-1"
-          >
-            <v-chip
-              v-for="gen in GENERATIONS"
-              :key="gen"
-              :value="gen"
-              filter
-              variant="outlined"
-              size="small"
-              role="button"
-              :aria-pressed="generations.includes(gen)"
-            >
-              {{ gen }}
-            </v-chip>
-          </v-chip-group>
-        </div>
-      </fieldset>
+      <div class="d-flex">
+        <GenerationFilterChip :generations="generations" on-page @click="generationsOpen = true" />
+      </div>
 
       <v-card v-if="answer" class="quiz__card">
         <div class="quiz__art" :class="{ 'quiz__art--hidden': !revealed }">
+          <div class="quiz__score text-label-large">
+            <span class="quiz__score-item" :title="t('quiz.streak', { n: streak })">
+              <v-icon :icon="mdiFire" size="18" aria-hidden="true" />
+              <span aria-hidden="true">{{ streak }}</span>
+              <span class="d-sr-only">{{ t('quiz.streak', { n: streak }) }}</span>
+            </span>
+            <span class="quiz__score-item" :title="t('quiz.best', { n: best })">
+              <v-icon :icon="mdiTrophyOutline" size="18" aria-hidden="true" />
+              <span aria-hidden="true">{{ best }}</span>
+              <span class="d-sr-only">{{ t('quiz.best', { n: best }) }}</span>
+            </span>
+          </div>
           <PokemonArtwork
             :id="answer.id"
             :alt="revealed ? formatPokemonName(answer.name) : t('quiz.silhouette')"
@@ -243,6 +277,17 @@ function goBack(): void {
               </span>
             </v-btn>
           </div>
+          <v-btn
+            v-if="revealed"
+            color="primary"
+            size="large"
+            block
+            class="bg-primary-safe quiz__next"
+            @click="nextQuestion"
+          >
+            {{ t('quiz.next') }}
+            <span v-if="advancing" class="quiz__next-progress" aria-hidden="true" />
+          </v-btn>
           <div class="d-flex flex-wrap justify-space-between align-center ga-2">
             <v-btn
               v-if="!revealed && cry.supported"
@@ -260,12 +305,15 @@ function goBack(): void {
             >
               {{ t('quiz.open') }}
             </v-btn>
-            <v-btn v-if="revealed" color="primary" @click="nextQuestion">{{
-              t('quiz.next')
-            }}</v-btn>
-            <span class="text-label-large ms-auto">
-              {{ t('quiz.streak', { n: streak }) }} · {{ t('quiz.best', { n: best }) }}
-            </span>
+            <v-switch
+              v-model="autoAdvance"
+              :label="t('quiz.autoAdvance')"
+              color="primary"
+              density="compact"
+              inset
+              hide-details
+              class="flex-grow-0 ms-auto"
+            />
           </div>
         </v-card-text>
       </v-card>
@@ -278,6 +326,15 @@ function goBack(): void {
       />
       <v-skeleton-loader v-else aria-hidden="true" type="image, button@2" />
     </div>
+
+    <GenerationPickerSheet
+      v-if="generationsMounted"
+      v-model="generationsOpen"
+      :selected="generations"
+      :counts="generationCounts"
+      @toggle="toggleGeneration"
+      @clear="generations = []"
+    />
   </DetailLayout>
 </template>
 
@@ -287,13 +344,8 @@ function goBack(): void {
   margin: 0 auto;
 }
 
-.quiz__generations {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
 .quiz__art {
+  position: relative;
   padding: 16px;
   background: radial-gradient(
     circle,
@@ -343,6 +395,59 @@ function goBack(): void {
 @media (hover: hover) and (pointer: fine) {
   .quiz__key {
     display: inline-block;
+  }
+}
+
+/* Sequência e recorde sempre à vista, no canto da imagem. */
+.quiz__score {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.quiz__score-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* Avanço automático: a barra enche durante a espera; tocar no botão vai na hora. */
+.quiz__next {
+  position: relative;
+  overflow: hidden;
+}
+
+.quiz__next-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.7);
+  transform-origin: left;
+  animation: quiz-advance 1.5s linear forwards;
+}
+
+@keyframes quiz-advance {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz__next-progress {
+    animation: none;
+    transform: none;
   }
 }
 

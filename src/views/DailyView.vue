@@ -1,42 +1,47 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import {
-  mdiArrowDownBold,
-  mdiArrowUpBold,
-  mdiCheckBold,
-  mdiCloseThick,
-  mdiSwapHorizontalBold,
-  mdiVolumeHigh,
-} from '@mdi/js'
+import { mdiHelpCircleOutline, mdiVolumeHigh } from '@mdi/js'
 import { usePokedexStore } from '@/stores/pokedex'
 import { useDailyStore } from '@/stores/daily'
 import { usePokemonData } from '@/composables/usePokemonData'
 import { useCry } from '@/composables/useCry'
 import { shareText } from '@/composables/useShare'
 import { announce } from '@/composables/useAnnouncer'
-import { formatHeight, formatPercent, formatPokemonName, formatWeight } from '@/utils/pokemon'
+import { formatPercent, formatPokemonName } from '@/utils/pokemon'
+import { GENERATIONS } from '@/utils/advancedFilters'
+import { useMountOnOpen } from '@/composables/useMountOnOpen'
 import {
   DAILY_MAX_GUESSES,
   DAILY_SPECIES,
   compareFacts,
   dailyAnswer,
+  dailyKnowledge,
   dayKey,
   dayNumber,
   emojiGrid,
   type DailyClues,
   type DailyFacts,
-  type Direction,
-  type TypeClue,
 } from '@/utils/daily'
 import DetailLayout from '@/components/templates/DetailLayout.vue'
 import EmptyState from '@/components/molecules/EmptyState.vue'
 import PokemonArtwork from '@/components/atoms/PokemonArtwork.vue'
-import PokemonAvatar from '@/components/atoms/PokemonAvatar.vue'
-import TypeChip from '@/components/atoms/TypeChip.vue'
 import AppNotice from '@/components/molecules/AppNotice.vue'
-import type { PokemonType } from '@/types/pokemon'
+import DailyGuessTable from '@/components/molecules/DailyGuessTable.vue'
+import DailyKnowledge from '@/components/molecules/DailyKnowledge.vue'
+
+const DailyHelpSheet = defineAsyncComponent(
+  () => import('@/components/organisms/DailyHelpSheet.vue'),
+)
 
 type Mode = 'daily' | 'practice'
 
@@ -117,6 +122,7 @@ const ready = computed(
 interface GuessRow {
   facts: DailyFacts
   clues: DailyClues
+  name: string
 }
 
 const rows = computed<GuessRow[]>(() => {
@@ -124,9 +130,17 @@ const rows = computed<GuessRow[]>(() => {
   if (!target) return []
   return guesses.value.flatMap((id) => {
     const facts = factsOf(id)
-    return facts ? [{ facts, clues: compareFacts(facts, target) }] : []
+    return facts
+      ? [{ facts, clues: compareFacts(facts, target), name: pokedex.entryOf(id)?.name ?? '' }]
+      : []
   })
 })
+
+const knowledge = computed(() => dailyKnowledge(rows.value))
+const MAX_GENERATION = GENERATIONS[GENERATIONS.length - 1]!
+
+const helpOpen = ref(false)
+const helpMounted = useMountOnOpen(helpOpen)
 
 const options = computed(() =>
   pokedex.index
@@ -170,25 +184,6 @@ watch(mode, () => (selection.value = null))
 const wrongCount = computed(() => guesses.value.filter((id) => id !== answer.value).length)
 const answerName = computed(() => formatPokemonName(pokedex.entryOf(answer.value)?.name ?? ''))
 
-// ---- Pistas na tela -------------------------------------------------------------------------
-
-const DIRECTION_ICON: Record<Direction, string> = {
-  equal: mdiCheckBold,
-  higher: mdiArrowUpBold,
-  lower: mdiArrowDownBold,
-}
-const TYPE_ICON: Record<TypeClue, string> = {
-  correct: mdiCheckBold,
-  swapped: mdiSwapHorizontalBold,
-  wrong: mdiCloseThick,
-}
-
-function clueClass(clue: Direction | TypeClue): string {
-  if (clue === 'equal' || clue === 'correct') return 'daily-clue--right'
-  if (clue === 'swapped') return 'daily-clue--close'
-  return 'daily-clue--off'
-}
-
 // ---- Resultado ------------------------------------------------------------------------------
 
 const stats = computed(() => daily.stats)
@@ -222,6 +217,14 @@ function goBack(): void {
 
 <template>
   <DetailLayout :title="t('daily.title')" @back="goBack">
+    <template #actions>
+      <v-btn
+        :icon="mdiHelpCircleOutline"
+        :aria-label="t('daily.help.title')"
+        aria-haspopup="dialog"
+        @click="helpOpen = true"
+      />
+    </template>
     <div class="daily d-flex flex-column ga-4">
       <v-btn-toggle
         v-model="mode"
@@ -240,7 +243,10 @@ function goBack(): void {
         }}</v-btn>
       </v-btn-toggle>
 
-      <p class="text-body-medium mb-0">{{ t('daily.intro', { n: DAILY_MAX_GUESSES }) }}</p>
+      <!-- As regras ficam em "Como jogar" (?) depois do primeiro palpite: a tela é das pistas. -->
+      <p v-if="!guesses.length" class="text-body-medium mb-0">
+        {{ t('daily.intro', { n: DAILY_MAX_GUESSES }) }}
+      </p>
 
       <EmptyState
         v-if="!ready && pokemonData.error.value"
@@ -322,85 +328,15 @@ function goBack(): void {
           </v-btn>
         </div>
 
-        <ol v-if="rows.length" class="daily__guesses" :aria-label="t('daily.guesses')">
-          <li v-for="row in [...rows].reverse()" :key="row.facts.id" class="daily-row">
-            <div class="d-flex align-center ga-2 mb-2">
-              <PokemonAvatar
-                :id="row.facts.id"
-                :name="pokedex.entryOf(row.facts.id)?.name ?? ''"
-                :size="36"
-                decorative
-              />
-              <span class="text-body-large font-weight-medium">
-                {{ formatPokemonName(pokedex.entryOf(row.facts.id)?.name ?? '') }}
-              </span>
-            </div>
-            <div class="daily-row__clues">
-              <div class="daily-clue" :class="clueClass(row.clues.generation)">
-                <span class="text-label-small">{{ t('daily.clue.generation') }}</span>
-                <span class="daily-clue__value">
-                  {{ row.facts.generation }}
-                  <v-icon
-                    :icon="DIRECTION_ICON[row.clues.generation]"
-                    size="14"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span class="d-sr-only">{{ t(`daily.direction.${row.clues.generation}`) }}</span>
-              </div>
-              <div
-                v-for="slot in [0, 1] as const"
-                :key="slot"
-                class="daily-clue"
-                :class="clueClass(slot === 0 ? row.clues.type1 : row.clues.type2)"
-              >
-                <span class="text-label-small">{{
-                  t(slot === 0 ? 'daily.clue.type1' : 'daily.clue.type2')
-                }}</span>
-                <span class="daily-clue__value">
-                  <TypeChip
-                    v-if="row.facts.types[slot]"
-                    :type="row.facts.types[slot] as PokemonType"
-                    size="x-small"
-                  />
-                  <template v-else>—</template>
-                  <v-icon
-                    :icon="TYPE_ICON[slot === 0 ? row.clues.type1 : row.clues.type2]"
-                    size="14"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span class="d-sr-only">{{
-                  t(`daily.type.${slot === 0 ? row.clues.type1 : row.clues.type2}`)
-                }}</span>
-              </div>
-              <div class="daily-clue" :class="clueClass(row.clues.height)">
-                <span class="text-label-small">{{ t('daily.clue.height') }}</span>
-                <span class="daily-clue__value">
-                  {{ formatHeight(row.facts.height / 10, locale) }}
-                  <v-icon :icon="DIRECTION_ICON[row.clues.height]" size="14" aria-hidden="true" />
-                </span>
-                <span class="d-sr-only">{{ t(`daily.direction.${row.clues.height}`) }}</span>
-              </div>
-              <div class="daily-clue" :class="clueClass(row.clues.weight)">
-                <span class="text-label-small">{{ t('daily.clue.weight') }}</span>
-                <span class="daily-clue__value">
-                  {{ formatWeight(row.facts.weight / 10, locale) }}
-                  <v-icon :icon="DIRECTION_ICON[row.clues.weight]" size="14" aria-hidden="true" />
-                </span>
-                <span class="d-sr-only">{{ t(`daily.direction.${row.clues.weight}`) }}</span>
-              </div>
-              <div class="daily-clue" :class="clueClass(row.clues.total)">
-                <span class="text-label-small">{{ t('daily.clue.total') }}</span>
-                <span class="daily-clue__value">
-                  {{ row.facts.total }}
-                  <v-icon :icon="DIRECTION_ICON[row.clues.total]" size="14" aria-hidden="true" />
-                </span>
-                <span class="d-sr-only">{{ t(`daily.direction.${row.clues.total}`) }}</span>
-              </div>
-            </div>
-          </li>
-        </ol>
+        <DailyKnowledge
+          v-if="rows.length && !done"
+          :knowledge="knowledge"
+          :max-generation="MAX_GENERATION"
+        />
+
+        <div v-if="rows.length" class="daily__table">
+          <DailyGuessTable :rows="rows" />
+        </div>
 
         <v-card v-if="mode === 'daily' && stats.played">
           <v-card-title tag="h2" class="text-title-medium">{{ t('daily.stats') }}</v-card-title>
@@ -450,60 +386,21 @@ function goBack(): void {
       </template>
     </div>
     <AppNotice :text="notice" :timeout="2500" @close="notice = null" />
+    <DailyHelpSheet
+      v-if="helpMounted"
+      v-model="helpOpen"
+      :max-guesses="DAILY_MAX_GUESSES"
+      :cry-after="CRY_HINT_AFTER"
+      :silhouette-after="SILHOUETTE_AFTER"
+    />
   </DetailLayout>
 </template>
 
 <style scoped>
-.daily__guesses {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.daily-row {
-  padding: 12px;
+.daily__table {
+  padding: 8px 12px;
   border-radius: 16px;
   background: rgb(var(--v-theme-surface));
-}
-
-.daily-row__clues {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.daily-clue {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-}
-
-.daily-clue__value {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 600;
-}
-
-.daily-clue--right {
-  background: rgba(34, 197, 94, 0.18);
-  border-color: rgba(34, 197, 94, 0.6);
-}
-
-.daily-clue--close {
-  background: rgba(234, 179, 8, 0.18);
-  border-color: rgba(234, 179, 8, 0.6);
-}
-
-.daily-clue--off {
-  background: rgba(var(--v-theme-on-surface), 0.05);
-  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
 .daily__art--hidden :deep(img) {

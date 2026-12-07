@@ -4,7 +4,11 @@ import { mdiChevronDown } from '@mdi/js'
 import { useI18n } from 'vue-i18n'
 
 /** Chip "Geração" do cabeçalho: diz a escolhida ("Gen 1 · Kanto") ou as escolhidas ("Gerações 1, 4"). */
-const props = defineProps<{ generations: readonly number[] }>()
+const props = defineProps<{
+  generations: readonly number[]
+  /** Fora do cabeçalho vermelho (Quiz): a ativa usa a cor secundária, como as chips das ferramentas. */
+  onPage?: boolean
+}>()
 
 const emit = defineEmits<{ click: [] }>()
 
@@ -27,10 +31,11 @@ const label = computed(() => {
 <template>
   <v-chip
     :variant="active ? 'flat' : 'tonal'"
+    :color="active && onPage ? 'secondary' : undefined"
     size="default"
     :append-icon="mdiChevronDown"
     class="generation-filter-chip flex-shrink-0"
-    :class="{ 'generation-filter-chip--active': active }"
+    :class="{ 'generation-filter-chip--active': active && !onPage }"
     role="button"
     aria-haspopup="dialog"
     @click="emit('click')"

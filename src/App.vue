@@ -24,6 +24,8 @@ import { useInstallPrompt } from '@/composables/useInstallPrompt'
 import { useCry } from '@/composables/useCry'
 import { buildDexList, findGame, gameContextQuery, resolveDex } from '@/utils/games'
 import { usePokedexStore } from '@/stores/pokedex'
+import { useDailyStore } from '@/stores/daily'
+import { dayKey } from '@/utils/daily'
 
 // O menu lateral (ícones, VList e VNavigationDrawer) não aparece na abertura: sai do JS inicial e é
 // montado no primeiro toque. O chunk é pedido quando o navegador fica ocioso, para esse primeiro
@@ -55,6 +57,14 @@ const route = useRoute()
 const router = useRouter()
 
 const menu = useAppMenu()
+
+const daily = useDailyStore()
+/** Desafio de hoje ainda não terminado: o menu mostra um ponto. O dia é relido ao abrir o menu. */
+const dailyPending = computed(() => {
+  void menu.drawer.value
+  const game = daily.game
+  return !(game && game.day === dayKey() && game.done)
+})
 const menuMounted = useMountOnOpen(menu.drawer)
 const languageMounted = useMountOnOpen(menu.languageOpen)
 const aboutMounted = useMountOnOpen(menu.aboutOpen)
@@ -262,6 +272,7 @@ function skipToContent(): void {
     <AppMenu
       v-if="menuMounted"
       v-model="menu.drawer.value"
+      :daily-pending="dailyPending"
       @open-settings="menu.settingsOpen.value = true"
       @random="openRandom"
     />

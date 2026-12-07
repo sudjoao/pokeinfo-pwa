@@ -618,7 +618,8 @@
     "groupCollection": "Coleção",
     "groupReference": "Consulta",
     "groupCalculators": "Calculadoras",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "dailyPending": "(desafio de hoje ainda não jogado)"
   },
   "backup": {
     "title": "Backup dos dados",
@@ -662,7 +663,6 @@
     "asc": "Crescente",
     "desc": "Decrescente",
     "favorites": "Só favoritos",
-    "generation": "Geração",
     "category": "Categoria",
     "weakTo": "Fraco a",
     "weakToHint": "Quem toma dano super efetivo deste tipo.",
@@ -741,7 +741,7 @@
     "rightAnswer": "resposta certa",
     "yourAnswer": "sua resposta",
     "open": "Ver ficha",
-    "allGenerations": "Todas"
+    "autoAdvance": "Avançar sozinho ao acertar"
   },
   "shiny": {
     "title": "Shiny em {game}",
@@ -1140,7 +1140,31 @@
     "streak": "Sequência",
     "best": "Recorde",
     "distribution": "Palpites até acertar",
-    "distributionRow": "No {n}º palpite: nenhuma vitória | No {n}º palpite: 1 vitória | No {n}º palpite: {count} vitórias"
+    "distributionRow": "No {n}º palpite: nenhuma vitória | No {n}º palpite: 1 vitória | No {n}º palpite: {count} vitórias",
+    "short": {
+      "generation": "Ger.",
+      "height": "Alt. (m)",
+      "weight": "Peso (kg)"
+    },
+    "knowledge": {
+      "title": "O que você já sabe",
+      "between": "entre {a} e {b}",
+      "above": "mais de {a}",
+      "below": "menos de {a}",
+      "types": "Tipos",
+      "none": "nenhum",
+      "hasSecond": "tem um 2º tipo",
+      "notType": "Não é"
+    },
+    "help": {
+      "title": "Como jogar",
+      "right": "Igual à resposta.",
+      "swapped": "A resposta tem esse tipo, mas na outra posição.",
+      "wrong": "A resposta não tem esse tipo.",
+      "higher": "A resposta é maior: geração mais nova, mais alta, mais pesada ou com mais stats.",
+      "lower": "A resposta é menor.",
+      "hints": "Depois de {cry} erros dá para ouvir o grito; depois de {silhouette}, aparece a silhueta. O resumo \"O que você já sabe\" junta as pistas de todos os palpites."
+    }
   },
   "recent": {
     "title": "Vistos recentemente",
