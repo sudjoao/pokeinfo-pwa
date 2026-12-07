@@ -21,6 +21,7 @@ import { nativePageTransition } from '@/router/viewTransition'
 import { savedGame } from '@/utils/lastGame'
 import { useServiceWorker } from '@/composables/useServiceWorker'
 import { useInstallPrompt } from '@/composables/useInstallPrompt'
+import { useCry } from '@/composables/useCry'
 import { buildDexList, findGame, gameContextQuery, resolveDex } from '@/utils/games'
 import { usePokedexStore } from '@/stores/pokedex'
 
@@ -35,6 +36,7 @@ whenIdle(() => {
 
 // Sheets do menu: raros, carregados só na primeira abertura (BackupImportDialog também pode abrir
 // por um link ?backup=, e aí carrega na hora).
+const SettingsSheet = defineAsyncComponent(() => import('@/components/organisms/SettingsSheet.vue'))
 const LanguageSheet = defineAsyncComponent(() => import('@/components/organisms/LanguageSheet.vue'))
 const AboutSheet = defineAsyncComponent(() => import('@/components/organisms/AboutSheet.vue'))
 const BackupSheet = defineAsyncComponent(() => import('@/components/organisms/BackupSheet.vue'))
@@ -59,6 +61,7 @@ const aboutMounted = useMountOnOpen(menu.aboutOpen)
 const backupMounted = useMountOnOpen(menu.backupOpen)
 const offlineMounted = useMountOnOpen(menu.offlineOpen)
 const accountMounted = useMountOnOpen(menu.accountOpen)
+const settingsMounted = useMountOnOpen(menu.settingsOpen)
 const { locale, locales, setLocale } = useLocale()
 const { preference: theme, setPreference: setTheme } = useThemePreference()
 const backup = useBackup()
@@ -81,6 +84,19 @@ const account = useAccountStore()
 const { user: accountUser, status: syncStatus, lastSyncedAt, firstSync } = storeToRefs(account)
 account.start()
 const syncStatusText = useSyncStatusText(syncStatus, lastSyncedAt, online)
+
+/** O que os Ajustes mostram de cada item: som, idioma atual e quem está na conta. */
+const cry = useCry()
+const settingsSound = computed(() => (cry.supported ? { enabled: cry.enabled.value } : null))
+const settingsAccount = computed(() =>
+  account.enabled
+    ? {
+        detail: accountUser.value
+          ? accountUser.value.name || accountUser.value.email
+          : t('account.menuSignIn'),
+      }
+    : null,
+)
 const accountBusy = ref<'signIn' | 'signOut' | 'delete' | null>(null)
 
 function signIn(): void {
@@ -246,14 +262,7 @@ function skipToContent(): void {
     <AppMenu
       v-if="menuMounted"
       v-model="menu.drawer.value"
-      :theme="theme"
-      @set-theme="setTheme"
-      @open-language="menu.languageOpen.value = true"
-      @open-backup="menu.backupOpen.value = true"
-      @open-offline="menu.offlineOpen.value = true"
-      @open-about="menu.aboutOpen.value = true"
-      :install="install.mode.value"
-      @install="openInstall"
+      @open-settings="menu.settingsOpen.value = true"
       @random="openRandom"
     />
     <!--
@@ -283,6 +292,23 @@ function skipToContent(): void {
       </Transition>
     </RouterView>
 
+    <SettingsSheet
+      v-if="settingsMounted"
+      v-model="menu.settingsOpen.value"
+      :theme="theme"
+      :sound="settingsSound"
+      :language-label="t(`language.${locale}`)"
+      :account="settingsAccount"
+      :install="install.mode.value"
+      @set-theme="setTheme"
+      @toggle-sound="cry.toggleEnabled()"
+      @open-language="menu.languageOpen.value = true"
+      @open-account="menu.accountOpen.value = true"
+      @open-backup="menu.backupOpen.value = true"
+      @open-offline="menu.offlineOpen.value = true"
+      @open-about="menu.aboutOpen.value = true"
+      @install="openInstall"
+    />
     <LanguageSheet
       v-if="languageMounted"
       v-model="menu.languageOpen.value"

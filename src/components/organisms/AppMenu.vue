@@ -3,42 +3,25 @@ import { useI18n } from 'vue-i18n'
 import {
   mdiBookOpenVariant,
   mdiHeartOutline,
-  mdiDatabaseArrowDownOutline,
-  mdiInformationOutline,
   mdiShieldHalfFull,
   mdiCompareHorizontal,
   mdiHelpCircleOutline,
   mdiDiceMultipleOutline,
   mdiSwordCross,
-  mdiTranslate,
   mdiLightningBolt,
   mdiBagPersonalOutline,
   mdiCalculatorVariantOutline,
   mdiSpeedometer,
   mdiCalendarStar,
-  mdiCloudDownloadOutline,
-  mdiCellphoneArrowDown,
+  mdiCogOutline,
 } from '@mdi/js'
 import { useRoute, type RouteLocationNormalizedLoaded, type RouteLocationRaw } from 'vue-router'
-import type { ThemePreference } from '@/composables/useThemePreference'
-import type { InstallMode } from '@/composables/useInstallPrompt'
-
-defineProps<{
-  theme: ThemePreference
-  /** Como dá para instalar o app (null esconde o item: já instalado ou navegador sem suporte). */
-  install?: InstallMode
-}>()
 
 const open = defineModel<boolean>({ required: true })
 
 const emit = defineEmits<{
-  setTheme: [theme: ThemePreference]
-  openLanguage: []
-  openBackup: []
-  openOffline: []
-  openAbout: []
+  openSettings: []
   random: []
-  install: []
 }>()
 
 const { t } = useI18n()
@@ -63,10 +46,13 @@ const isFavorites = (route: RouteLocationNormalizedLoaded) =>
 const isTeam = (route: RouteLocationNormalizedLoaded) =>
   route.name === 'home' && route.query.tab === 'team'
 
-/** Navegação em três grupos: coleção, ferramentas de consulta e jogos. */
+/**
+ * Só navegação, em grupos curtos que cabem sem rolar no celular: a coleção, consulta (listas e
+ * tabelas), calculadoras e jogos. Tema, idioma, backup e o resto ficam em "Ajustes".
+ */
 const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
   {
-    title: 'menu.groupMain',
+    title: 'menu.groupCollection',
     items: [
       {
         icon: mdiBookOpenVariant,
@@ -89,7 +75,7 @@ const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
     ],
   },
   {
-    title: 'menu.groupTools',
+    title: 'menu.groupReference',
     items: [
       // As páginas de um golpe e de um item são rotas irmãs: o item do menu continua marcado nelas.
       {
@@ -104,22 +90,20 @@ const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
         to: { name: 'items' },
         isActive: (route) => route.name === 'items' || route.name === 'item',
       },
-      { icon: mdiCalculatorVariantOutline, title: 'menu.stats', to: { name: 'stats' } },
-      { icon: mdiSpeedometer, title: 'menu.speed', to: { name: 'speed' } },
       { icon: mdiShieldHalfFull, title: 'menu.types', to: { name: 'types' } },
       { icon: mdiCompareHorizontal, title: 'menu.compare', to: { name: 'compare' } },
     ],
   },
   {
-    title: 'menu.groupGames',
+    title: 'menu.groupCalculators',
     items: [
-      { icon: mdiCalendarStar, title: 'menu.daily', to: { name: 'daily' } },
-      { icon: mdiHelpCircleOutline, title: 'menu.quiz', to: { name: 'quiz' } },
+      { icon: mdiCalculatorVariantOutline, title: 'menu.stats', to: { name: 'stats' } },
+      { icon: mdiSpeedometer, title: 'menu.speed', to: { name: 'speed' } },
     ],
   },
 ]
 
-/** Abre uma sheet e fecha o menu (as duas sobrepostas confundem leitor de tela e foco). */
+/** Abre uma sheet (ou sorteia) e fecha o menu: as duas sobrepostas confundem leitor de tela e foco. */
 function then(action: () => void): void {
   open.value = false
   action()
@@ -128,9 +112,19 @@ function then(action: () => void): void {
 
 <template>
   <!-- tag="div": o drawer seria um <nav> em volta do outro, com o mesmo rótulo. -->
-  <v-navigation-drawer v-model="open" temporary tag="div">
+  <v-navigation-drawer v-model="open" temporary tag="div" class="app-menu">
+    <!-- Só visual: o leitor de tela já ouve "Menu" no rótulo da navegação. -->
+    <div class="app-menu__brand text-title-medium font-weight-bold" aria-hidden="true">
+      {{ t('app.name') }}
+    </div>
     <!-- role="navigation": o v-list põe role="list", que não aceita os links como filhos. -->
-    <v-list nav density="comfortable" role="navigation" :aria-label="t('menu.title')">
+    <v-list
+      nav
+      density="compact"
+      role="navigation"
+      class="app-menu__list"
+      :aria-label="t('menu.title')"
+    >
       <template v-for="group in NAV_GROUPS" :key="group.title">
         <v-list-subheader>{{ t(group.title) }}</v-list-subheader>
         <v-list-item
@@ -145,43 +139,21 @@ function then(action: () => void): void {
           @click="open = false"
         />
       </template>
-    </v-list>
-
-    <v-divider class="my-2" />
-    <h2 class="text-title-small px-4 pt-2 pb-1">{{ t('menu.preferences') }}</h2>
-    <div class="px-4 py-2">
-      <div id="menu-theme-label" class="text-label-large mb-2">{{ t('menu.theme') }}</div>
-      <v-btn-toggle
-        :model-value="theme"
-        mandatory
-        divided
-        density="compact"
-        variant="outlined"
-        class="theme-toggle"
-        aria-labelledby="menu-theme-label"
-        @update:model-value="emit('setTheme', $event)"
-      >
-        <v-btn value="system" size="small" :aria-pressed="theme === 'system'">{{
-          t('menu.themeSystem')
-        }}</v-btn>
-        <v-btn value="light" size="small" :aria-pressed="theme === 'light'">{{
-          t('menu.themeLight')
-        }}</v-btn>
-        <v-btn value="dark" size="small" :aria-pressed="theme === 'dark'">{{
-          t('menu.themeDark')
-        }}</v-btn>
-      </v-btn-toggle>
-    </div>
-    <!-- Itens de ação: botões num grupo (como listitem o leitor não diz que são clicáveis). -->
-    <v-list nav density="comfortable" role="group">
+      <!-- Jogos: dois são páginas; o aleatório sorteia um Pokémon (botão, não link). -->
+      <v-list-subheader>{{ t('menu.groupGames') }}</v-list-subheader>
       <v-list-item
-        v-if="install"
-        :prepend-icon="mdiCellphoneArrowDown"
-        :title="t('install.menu')"
-        role="button"
-        :aria-haspopup="install === 'ios' ? 'dialog' : undefined"
+        :prepend-icon="mdiCalendarStar"
+        :title="t('menu.daily')"
+        :to="{ name: 'daily' }"
         rounded="lg"
-        @click="then(() => emit('install'))"
+        @click="open = false"
+      />
+      <v-list-item
+        :prepend-icon="mdiHelpCircleOutline"
+        :title="t('menu.quiz')"
+        :to="{ name: 'quiz' }"
+        rounded="lg"
+        @click="open = false"
       />
       <v-list-item
         :prepend-icon="mdiDiceMultipleOutline"
@@ -190,51 +162,43 @@ function then(action: () => void): void {
         rounded="lg"
         @click="then(() => emit('random'))"
       />
-      <v-list-item
-        :prepend-icon="mdiTranslate"
-        :title="t('menu.language')"
-        role="button"
-        aria-haspopup="dialog"
-        rounded="lg"
-        @click="then(() => emit('openLanguage'))"
-      />
-      <v-list-item
-        :prepend-icon="mdiDatabaseArrowDownOutline"
-        :title="t('menu.backup')"
-        role="button"
-        aria-haspopup="dialog"
-        rounded="lg"
-        @click="then(() => emit('openBackup'))"
-      />
-      <v-list-item
-        :prepend-icon="mdiCloudDownloadOutline"
-        :title="t('menu.offline')"
-        role="button"
-        aria-haspopup="dialog"
-        rounded="lg"
-        @click="then(() => emit('openOffline'))"
-      />
-      <v-list-item
-        :prepend-icon="mdiInformationOutline"
-        :title="t('menu.about')"
-        role="button"
-        aria-haspopup="dialog"
-        rounded="lg"
-        @click="then(() => emit('openAbout'))"
-      />
     </v-list>
+
+    <template #append>
+      <v-divider />
+      <v-list nav density="compact" role="group" class="app-menu__list app-menu__footer">
+        <v-list-item
+          :prepend-icon="mdiCogOutline"
+          :title="t('menu.settings')"
+          role="button"
+          aria-haspopup="dialog"
+          rounded="lg"
+          @click="then(() => emit('openSettings'))"
+        />
+      </v-list>
+    </template>
   </v-navigation-drawer>
 </template>
 
 <style scoped>
-/* Os três botões dividem a largura do menu (com o padding padrão, "Escuro" saía da gaveta). */
-.theme-toggle {
-  display: flex;
-  width: 100%;
+.app-menu__brand {
+  padding: calc(16px + var(--safe-top)) 16px 4px calc(16px + var(--safe-left));
 }
-.theme-toggle :deep(.v-btn) {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-inline: 4px;
+
+/* Linhas de 40 px e o ícone mais perto do texto: os 15 itens cabem sem rolar num iPhone. */
+.app-menu__list :deep(.v-list-item) {
+  min-height: 40px;
+}
+
+.app-menu__list :deep(.v-list-item__spacer) {
+  width: 20px !important;
+}
+
+.app-menu__list :deep(.v-list-subheader) {
+  min-height: 32px;
+}
+
+.app-menu__footer {
+  padding-bottom: calc(8px + var(--safe-bottom));
 }
 </style>

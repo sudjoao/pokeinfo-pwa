@@ -597,7 +597,6 @@
     "title": "Menu",
     "pokedex": "Pokédex",
     "team": "Team builder",
-    "preferences": "Preferences",
     "language": "Language",
     "theme": "Theme",
     "themeSystem": "System",
@@ -609,15 +608,17 @@
     "compare": "Compare Pokémon",
     "quiz": "Who's that Pokémon?",
     "random": "Random Pokémon",
-    "groupMain": "PokeInfo",
-    "groupTools": "Tools",
     "groupGames": "Games",
     "moves": "Moves",
     "items": "Items and berries",
     "stats": "Natures and IVs",
     "speed": "Speed tiers",
     "daily": "Pokémon of the day",
-    "offline": "Use offline"
+    "offline": "Use offline",
+    "groupCollection": "Collection",
+    "groupReference": "Reference",
+    "groupCalculators": "Calculators",
+    "settings": "Settings"
   },
   "backup": {
     "title": "Data backup",
@@ -1371,5 +1372,12 @@
   },
   "gameSwitcher": {
     "label": "Game: {game} (change)"
+  },
+  "settings": {
+    "title": "Settings",
+    "soundHint": "Plays the cry when you open a Pokémon.",
+    "backupHint": "Caught, teams and favorites",
+    "offlineHint": "Download to use without internet",
+    "installHint": "Opens as an app, full screen"
   }
 }

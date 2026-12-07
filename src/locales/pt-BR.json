@@ -597,7 +597,6 @@
     "title": "Menu",
     "pokedex": "Pokédex",
     "team": "Montar time",
-    "preferences": "Preferências",
     "language": "Idioma",
     "theme": "Tema",
     "themeSystem": "Sistema",
@@ -609,15 +608,17 @@
     "compare": "Comparar Pokémon",
     "quiz": "Quem é esse Pokémon?",
     "random": "Pokémon aleatório",
-    "groupMain": "PokeInfo",
-    "groupTools": "Ferramentas",
     "groupGames": "Jogos",
     "moves": "Golpes",
     "items": "Itens e berries",
     "stats": "Naturezas e IVs",
     "speed": "Velocidade (speed tiers)",
     "daily": "Pokémon do dia",
-    "offline": "Usar offline"
+    "offline": "Usar offline",
+    "groupCollection": "Coleção",
+    "groupReference": "Consulta",
+    "groupCalculators": "Calculadoras",
+    "settings": "Ajustes"
   },
   "backup": {
     "title": "Backup dos dados",
@@ -1371,5 +1372,12 @@
   },
   "gameSwitcher": {
     "label": "Jogo: {game} (trocar)"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "soundHint": "Toca o grito ao abrir um Pokémon.",
+    "backupHint": "Capturas, times e favoritos",
+    "offlineHint": "Baixar para usar sem internet",
+    "installHint": "Abre como app, em tela cheia"
   }
 }

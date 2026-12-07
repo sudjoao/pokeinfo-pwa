@@ -7,7 +7,8 @@ const aboutOpen = ref(false)
 const backupOpen = ref(false)
 const offlineOpen = ref(false)
 const accountOpen = ref(false)
+const settingsOpen = ref(false)
 
 export function useAppMenu() {
-  return { drawer, languageOpen, aboutOpen, backupOpen, offlineOpen, accountOpen }
+  return { drawer, languageOpen, aboutOpen, backupOpen, offlineOpen, accountOpen, settingsOpen }
 }

@@ -150,7 +150,7 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
 - **Caixas (living dex)**: um botão alterna a lista entre cards e caixas de 30 (6×5, como no Pokémon
   HOME), na ordem da Pokédex atual e com os filtros aplicados (`?layout=boxes`). Cada caixa mostra o
   intervalo de números e quantos foram capturados; com um jogo selecionado, tocar marca/desmarca.
-- **Backup**: no menu (☰), "Backup dos dados" baixa um JSON com capturados, shinies capturados,
+- **Backup**: em menu (☰) → Ajustes, "Backup dos dados" baixa um JSON com capturados, shinies capturados,
   favoritos, caçadas e times, importa esse arquivo e gera um **link** (`/?backup=...`, ~200 caracteres por
   jogo marcado) que, aberto em outro aparelho, pergunta se deve somar ou substituir os dados. O
   link também aparece como **QR code**, para passar os dados apontando a câmera.
@@ -160,12 +160,15 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   3 vias para não perder marcações feitas offline nos dois aparelhos. Sair mantém os dados no
   aparelho; dá para excluir a conta pelo app. Detalhes e configuração em
   [`supabase/README.md`](supabase/README.md).
-- **Menu lateral** com navegação, idioma, **tema** (sistema, claro ou escuro, salvo no aparelho),
-  backup e créditos.
-- **Idioma**: botão no cabeçalho alterna entre *Português* (interface em pt-BR, com os textos que só
+- **Menu lateral** só com navegação, em grupos que cabem sem rolar no celular: Coleção (Pokédex,
+  Favoritos, Time), Consulta (Golpes, Itens, Tipos, Comparar), Calculadoras (Naturezas e IVs,
+  Velocidade) e Jogos (Pokémon do dia, quiz, aleatório). No fim, **Ajustes** abre um painel com
+  **tema** (sistema, claro ou escuro, salvo no aparelho), sons dos Pokémon, idioma, conta, backup,
+  uso offline, instalar o app e créditos.
+- **Idioma** (em Ajustes) alterna entre *Português* (interface em pt-BR, com os textos que só
   existem em inglês na PokéAPI mantidos assim) e *English* (tudo em inglês, inclusive tipos, stats,
   grupos de ovo e as frases de evolução). Começa no idioma do aparelho e a escolha fica salva.
-- Tema claro/escuro seguindo a preferência do sistema (ou escolhido no menu).
+- Tema claro/escuro seguindo a preferência do sistema (ou escolhido em Ajustes).
 - **Vistos recentemente** (faixa no topo da Pokédex) e **buscas recentes** (ao focar a busca vazia),
   salvos no aparelho e fora do backup.
 - **Compartilhar** o Pokémon ou o time pela folha nativa do aparelho (link ou **imagem** PNG gerada

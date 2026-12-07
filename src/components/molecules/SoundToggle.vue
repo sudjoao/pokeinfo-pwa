@@ -13,6 +13,7 @@ import type { ComponentPublicInstance } from 'vue'
 import { mdiVolumeHigh, mdiVolumeOff } from '@mdi/js'
 import { useI18n } from 'vue-i18n'
 import { useCry } from '@/composables/useCry'
+import { useAppMenu } from '@/composables/useAppMenu'
 
 /** Espera antes do aviso da primeira visita, para não competir com o carregamento da tela. */
 const HINT_DELAY_MS = 800
@@ -56,6 +57,12 @@ function leave(): void {
 }
 onBeforeUnmount(leave)
 onDeactivated(leave)
+
+// O menu abre por cima do cabeçalho: o aviso ficava solto em cima dos itens dele.
+const { drawer } = useAppMenu()
+watch(drawer, (opened) => {
+  if (opened) leave()
+})
 
 function toggle(): void {
   cry.toggleEnabled()

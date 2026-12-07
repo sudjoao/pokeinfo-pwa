@@ -7,6 +7,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- Menu: só navegação, em grupos mais claros (Coleção, Consulta, Calculadoras e Jogos) e com linhas
+  mais baixas. Agora cabe inteiro na tela do celular, sem rolar. "Pokémon aleatório" foi para Jogos.
+- Menu: tema, sons dos Pokémon, idioma, conta, backup, uso offline, instalar o app e Sobre estão
+  em "Ajustes", no fim do menu. Cada item mostra o estado atual (idioma escolhido, quem está na
+  conta).
+
+### Corrigido
+
+- O aviso "Toque aqui para ativar os sons" não fica mais por cima do menu quando ele abre.
+
 ## [1.22.0] - 2026-12-05
 
 ### Adicionado
