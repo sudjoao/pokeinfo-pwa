@@ -70,7 +70,8 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
 - **Favoritos**: coração no detalhe; o menu tem o atalho "Favoritos" (`/?fav=1`).
 - **Calculadora de tipos** (`/types`): defesa (até 2 tipos), ataque (1 tipo) e a tabela 18×18, com as
   tabelas da 1ª geração, da 2ª à 5ª e da 6ª em diante; tudo na URL para compartilhar o cálculo. Na
-  defesa, "Usar os tipos de um Pokémon" preenche os tipos de quem foi escolhido.
+  defesa, "Usar os tipos de um Pokémon" preenche os tipos de quem foi escolhido. A tabela tem item
+  próprio no menu e atalho no ícone instalado (**Tabela de tipos**, `/types?mode=chart`).
 - **Comparar** (`/compare?ids=6,9,3`): até 3 Pokémon lado a lado (stats com o maior destacado, total,
   altura, peso, habilidades e fraquezas, com o multiplicador dentro da chip do tipo). O nome de cada
   coluna fica preso no topo ao rolar, e o menu ⋮ da coluna move ou remove. Atalhos "Do seu time" e
@@ -171,7 +172,7 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   aparelho; dá para excluir a conta pelo app. Detalhes e configuração em
   [`supabase/README.md`](supabase/README.md).
 - **Menu lateral** só com navegação, em grupos que cabem sem rolar no celular: Coleção (Pokédex,
-  Favoritos, Time), Consulta (Golpes, Itens, Tipos, Comparar), Calculadoras (Naturezas e IVs,
+  Favoritos, Time), Consulta (Golpes, Itens, Calculadora e Tabela de tipos, Comparar), Calculadoras (Naturezas e IVs,
   Velocidade) e Jogos (Pokémon do dia, quiz, aleatório). No fim, **Ajustes** abre um painel com
   **tema** (sistema, claro ou escuro, salvo no aparelho), sons dos Pokémon, idioma, conta, backup,
   uso offline, instalar o app e créditos.
@@ -395,6 +396,13 @@ npm run format     # prettier
 1. Abra a URL do deploy no **Safari**.
 2. Toque em **Compartilhar** → **Adicionar à Tela de Início**.
 3. O app abre em tela cheia (`display: standalone`), com ícone e splash próprios.
+
+A logo (um "P" com a lente azul de um aparelho de consulta) e todos os ícones saem de
+`scripts/gen-icons.mjs`: `public/logo.svg` (favicon SVG e marca do menu), `favicon.ico`, os PNGs do
+manifesto (incluindo o maskable, com zona segura), o `apple-touch-icon.png` e as 20 telas de abertura
+do iPhone (claras e escuras). Para mudar a logo, edite o desenho no script e rode
+`node scripts/gen-icons.mjs` (usa o Chrome sem janela, sem dependências). O iOS guarda o ícone da
+Tela de Início: depois de trocar a logo, é preciso remover e adicionar o app de novo.
 
 ## Deploy
 

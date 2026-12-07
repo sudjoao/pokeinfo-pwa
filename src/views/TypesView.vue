@@ -34,6 +34,8 @@ const GENERATION_OPTIONS = [
 const mode = computed<Mode>(() =>
   route.query.mode === 'attack' || route.query.mode === 'chart' ? route.query.mode : 'defense',
 )
+/** A tabela tem item próprio no menu: o título acompanha o modo. */
+const title = computed(() => t(mode.value === 'chart' ? 'types.chartTitle' : 'types.title'))
 const generation = computed(() => {
   const gen = Number(route.query.gen)
   return GENERATION_OPTIONS.some((option) => option.value === gen) ? gen : LATEST_GENERATION
@@ -136,7 +138,7 @@ const movesLink = computed(() =>
 const notice = ref<string | null>(null)
 
 function share(): void {
-  shareLink(t('types.title'), window.location.href).then((result) => {
+  shareLink(title.value, window.location.href).then((result) => {
     if (result === 'copied') notice.value = t('common.linkCopied')
     else if (result === 'failed') notice.value = t('common.shareFailed')
   })
@@ -149,7 +151,7 @@ function goBack(): void {
 </script>
 
 <template>
-  <DetailLayout :title="t('types.title')" @back="goBack">
+  <DetailLayout :title="title" @back="goBack">
     <template #actions>
       <v-btn :icon="mdiShareVariant" :aria-label="t('common.share')" @click="share" />
     </template>

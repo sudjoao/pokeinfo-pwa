@@ -14,6 +14,7 @@ import {
   mdiSpeedometer,
   mdiCalendarStar,
   mdiCogOutline,
+  mdiGrid,
 } from '@mdi/js'
 import { useRoute, type RouteLocationNormalizedLoaded, type RouteLocationRaw } from 'vue-router'
 
@@ -50,6 +51,10 @@ const isFavorites = (route: RouteLocationNormalizedLoaded) =>
 /** O time é a aba `?tab=team` da Pokédex. */
 const isTeam = (route: RouteLocationNormalizedLoaded) =>
   route.name === 'home' && route.query.tab === 'team'
+
+/** A tabela de tipos é o modo `?mode=chart` da calculadora: cada item marca só o seu modo. */
+const isTypeChart = (route: RouteLocationNormalizedLoaded) =>
+  route.name === 'types' && route.query.mode === 'chart'
 
 /**
  * Só navegação, em grupos curtos que cabem sem rolar no celular: a coleção, consulta (listas e
@@ -95,7 +100,18 @@ const NAV_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
         to: { name: 'items' },
         isActive: (route) => route.name === 'items' || route.name === 'item',
       },
-      { icon: mdiShieldHalfFull, title: 'menu.types', to: { name: 'types' } },
+      {
+        icon: mdiShieldHalfFull,
+        title: 'menu.types',
+        to: { name: 'types' },
+        isActive: (route) => route.name === 'types' && !isTypeChart(route),
+      },
+      {
+        icon: mdiGrid,
+        title: 'menu.typeChart',
+        to: { name: 'types', query: { mode: 'chart' } },
+        isActive: isTypeChart,
+      },
       { icon: mdiCompareHorizontal, title: 'menu.compare', to: { name: 'compare' } },
     ],
   },
@@ -119,7 +135,11 @@ function then(action: () => void): void {
   <!-- tag="div": o drawer seria um <nav> em volta do outro, com o mesmo rótulo. -->
   <v-navigation-drawer v-model="open" temporary tag="div" class="app-menu">
     <!-- Só visual: o leitor de tela já ouve "Menu" no rótulo da navegação. -->
-    <div class="app-menu__brand text-title-medium font-weight-bold" aria-hidden="true">
+    <div
+      class="app-menu__brand d-flex align-center ga-2 text-title-medium font-weight-bold"
+      aria-hidden="true"
+    >
+      <img src="/logo.svg" alt="" width="28" height="28" class="app-menu__logo" />
       {{ t('app.name') }}
     </div>
     <!-- role="navigation": o v-list põe role="list", que não aceita os links como filhos. -->
@@ -194,12 +214,20 @@ function then(action: () => void): void {
 
 <style scoped>
 .app-menu__brand {
-  padding: calc(16px + var(--safe-top)) 16px 4px calc(16px + var(--safe-left));
+  padding: calc(10px + var(--safe-top)) 16px 2px calc(16px + var(--safe-left));
 }
 
-/* Linhas de 40 px e o ícone mais perto do texto: os 15 itens cabem sem rolar num iPhone. */
+.app-menu__logo {
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+
+/*
+ * Linhas de 38 px, subtítulos de 24 px e o ícone mais perto do texto: os 16 itens cabem sem rolar
+ * num iPhone de 844 pt, já descontados o entalhe e a barra de baixo (área segura).
+ */
 .app-menu__list :deep(.v-list-item) {
-  min-height: 40px;
+  min-height: 38px;
 }
 
 .app-menu__list :deep(.v-list-item__spacer) {
@@ -217,7 +245,7 @@ function then(action: () => void): void {
 }
 
 .app-menu__list :deep(.v-list-subheader) {
-  min-height: 32px;
+  min-height: 24px;
 }
 
 .app-menu__footer {

@@ -14,7 +14,8 @@
     "dailyTitle": "Pokémon do dia · PokeInfo",
     "signInTitle": "Entrar · PokeInfo",
     "updateAvailable": "Nova versão do PokeInfo disponível.",
-    "update": "Atualizar"
+    "update": "Atualizar",
+    "typeChartTitle": "Tabela de tipos · PokeInfo"
   },
   "common": {
     "copied": "Copiado.",
@@ -619,7 +620,8 @@
     "groupReference": "Consulta",
     "groupCalculators": "Calculadoras",
     "settings": "Ajustes",
-    "dailyPending": "(desafio de hoje ainda não jogado)"
+    "dailyPending": "(desafio de hoje ainda não jogado)",
+    "typeChart": "Tabela de tipos"
   },
   "backup": {
     "title": "Backup dos dados",
@@ -712,7 +714,8 @@
     "summaryAttack": "Super efetivo: {weak}. Pouco efetivo: {resist}. Sem efeito: {immune}.",
     "viewPokemon": "Ver Pokémon desse tipo | Ver Pokémon desses tipos",
     "viewMoves": "Ver golpes do tipo {type}",
-    "fromPokemon": "Usar os tipos de um Pokémon"
+    "fromPokemon": "Usar os tipos de um Pokémon",
+    "chartTitle": "Tabela de tipos"
   },
   "compare": {
     "title": "Comparar",

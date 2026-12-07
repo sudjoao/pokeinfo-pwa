@@ -7,6 +7,26 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Logo própria do PokeInfo: um "P" branco com a lente azul de um aparelho de consulta e um brilho,
+  sobre o vermelho do app. Está no favicon (agora também em SVG), no ícone instalado (Android, iOS e
+  desktop, com versão maskable), nas telas de abertura do iPhone, agora com o nome do app, e no topo
+  do menu.
+- Menu: item **Tabela de tipos**, que abre direto a tabela 18×18 (`/types?mode=chart`). A tela e a
+  aba ganham o título "Tabela de tipos", e só o item do modo aberto fica marcado. O ícone instalado
+  também ganha o atalho "Tabela de tipos".
+- `scripts/gen-icons.mjs` gera a logo, os ícones e as telas de abertura a partir de um só desenho.
+
+### Alterado
+
+- Menu: linhas e subtítulos um pouco mais baixos, para os 16 itens continuarem cabendo sem rolar num
+  iPhone com entalhe.
+
+### Removido
+
+- O ícone antigo (uma Love Ball), que não era um desenho próprio do app.
+
 ## [1.25.0] - 2026-12-07
 
 ### Adicionado

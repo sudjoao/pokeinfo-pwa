@@ -92,7 +92,8 @@ export default defineConfig({
       // ocioso, e a versão nova espera a pessoa tocar em "Atualizar" no aviso.
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
+      // logo.svg: favicon e marca do menu (precisa estar no cache para o app offline).
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.svg'],
       // Os ícones do manifesto só servem na instalação: fora do precache (eram ~1/3 dele).
       includeManifestIcons: false,
       manifest: {
@@ -136,6 +137,7 @@ export default defineConfig({
         shortcuts: [
           { name: 'Montar time', short_name: 'Time', url: '/team' },
           { name: 'Calculadora de tipos', short_name: 'Tipos', url: '/types' },
+          { name: 'Tabela de tipos', short_name: 'Tabela', url: '/types?mode=chart' },
           { name: 'Favoritos', short_name: 'Favoritos', url: '/?fav=1' },
           { name: 'Pokémon do dia', short_name: 'Do dia', url: '/daily' },
           { name: 'Quem é esse Pokémon?', short_name: 'Quiz', url: '/quiz' },

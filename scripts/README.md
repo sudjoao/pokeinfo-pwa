@@ -1,7 +1,7 @@
 # Scripts de dados
 
-Os arquivos de `src/data/` que não dá para buscar em tempo de execução são gerados aqui. Nenhum
-script tem dependências (Node 22.18+ ou 24, que já remove os tipos ao importar `.ts`).
+Os arquivos de `src/data/` que não dá para buscar em tempo de execução são gerados aqui (e os ícones
+do app, por `gen-icons.mjs`). Nenhum script tem dependências (Node 22.18+ ou 24, que já remove os tipos ao importar `.ts`).
 
 | Script | Gera | Fonte | Quando rodar |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@ script tem dependências (Node 22.18+ ou 24, que já remove os tipos ao importar
 | `gen-routes.mjs` | `src/data/routes.ts` (locais com encontro por jogo) | PokéAPI REST (~1700 requisições, alguns minutos) | Jogo novo com `hasEncounterData`, ou dado novo na PokéAPI |
 | `gen-locations.mjs` | `src/data/generated/locations/` (locais de BDSP, Legends: Arceus, SV e Z-A por espécie, em arquivos de 128 espécies, e `pages.ts` com os títulos da wiki que não saem do slug) | Bulbapedia, seção "Game locations" de cada espécie (~22 requisições de 50 páginas) + PokéAPI (`/pokemon-species`, para os slugs) | Pokémon, jogo ou DLC nova, ou correção na Bulbapedia; tem `--check` |
 | `gen-trainers.mjs` | `src/data/generated/trainers/*.ts` (líderes, Elite 4 e campeão de cada jogo, com times e revanches) | Bulbapedia, API MediaWiki (~120 páginas, uma por vez, ~2 min) | Jogo novo ou correção na Bulbapedia; tem `--check` |
+| `gen-icons.mjs` | `public/logo.svg`, `favicon.ico`, os ícones PNG do manifesto e do iOS e as telas de abertura (`public/splash/`) | O desenho da logo, no próprio script; as imagens saem de screenshots do Chrome sem janela (`CHROME` aponta o executável) | Ao mudar a logo ou as cores do app |
 
 ```sh
 node scripts/gen-pokemon-data.mjs

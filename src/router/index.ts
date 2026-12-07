@@ -158,7 +158,12 @@ const ROUTE_TITLES: Partial<Record<string, string>> = {
 
 /** Exportada para o boot: a primeira navegação acontece antes de as mensagens chegarem. */
 export function applyRouteTitle(): void {
-  const key = ROUTE_TITLES[String(router.currentRoute.value.name)]
+  const route = router.currentRoute.value
+  // A tabela de tipos é um modo da calculadora, mas tem item próprio no menu e título próprio.
+  const key =
+    route.name === 'types' && route.query.mode === 'chart'
+      ? 'app.typeChartTitle'
+      : ROUTE_TITLES[String(route.name)]
   if (key && i18n.global.te(key)) document.title = i18n.global.t(key)
 }
 
