@@ -55,7 +55,8 @@ src/
   dev/            # ferramentas só do modo dev
 build/            # plugins de build: CSP, purge de utilitários do Vuetify, pré-carga do idioma,
                   # um módulo por ícone do @mdi/js (splitMdiIcons)
-scripts/          # geradores de dados (ver scripts/README.md) e notas de release
+scripts/          # geradores de dados e da logo/ícones (ver scripts/README.md) e notas de release
+public/           # logo.svg, ícones e telas de abertura (gerados por scripts/gen-icons.mjs)
 supabase/         # config e migrations (ver supabase/README.md)
 ```
 
@@ -79,6 +80,14 @@ supabase/         # config e migrations (ver supabase/README.md)
 - **Segurança**: a CSP é gerada no build (`build/contentSecurityPolicy.ts`); uma origem nova (API,
   CDN) precisa entrar em `SOURCES`. Sem `v-html`, `eval` ou `new Function` (o ESLint barra).
   Caminhos da PokéAPI montados com parâmetros passam pelo `SAFE_PATH` do cliente.
+- **Interface**: filtros de lista são chips numa `FilterChipRow` (`OptionFilterChip`, `SortChip`,
+  `GameFilterChip`…), não selects; tabelas longas usam `.table-sticky-head`. Texto branco sobre o
+  vermelho do tema usa `.bg-primary-safe` (e texto vermelho, `.text-primary-safe`) por contraste.
+  O menu lateral precisa caber sem rolar num iPhone de 844 pt com entalhe: item novo no menu pede
+  medir de novo (ver comentário em `AppMenu.vue`).
+- **Logo e ícones**: o desenho fica em `scripts/gen-icons.mjs`, que gera `public/logo.svg`, os
+  PNGs do manifesto e do iOS, o `favicon.ico` e as telas de abertura. Não edite esses arquivos à
+  mão: mude o script e rode `node scripts/gen-icons.mjs`.
 - **Acessibilidade**: o app é mantido sem violações do axe; preserve rótulos, foco e semântica ao
   mexer em componentes (ex.: em cards clicáveis, preferir a ação esticada a `v-card @click`).
 - **Variáveis de ambiente**: `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` em `.env.local`

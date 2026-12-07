@@ -1,8 +1,11 @@
 # PokeInfo
 
 Pokédex em formato de **PWA** (Progressive Web App) para consultar informações sobre Pokémon:
-tipos, número na Pokédex, stats, habilidades e cadeias de evolução. Feita para ser instalada
-na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéAPI](https://pokeapi.co/).
+tipos, número na Pokédex, stats, habilidades e cadeias de evolução, com Pokédex por jogo, coleção
+(capturados, shinies, favoritos e time), ferramentas de consulta (golpes, itens, calculadora e tabela
+de tipos, comparar, naturezas e IVs, velocidade) e jogos (Pokémon do dia e quiz). Feita para ser
+instalada na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da
+[PokéAPI](https://pokeapi.co/).
 
 ## Funcionalidades
 
@@ -186,8 +189,9 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   no aparelho, com prévia antes de enviar), **deslizar**
   para os lados no detalhe para ir ao anterior/próximo, botão **voltar ao topo** nas listas longas e
   aviso quando o aparelho está **offline**.
-- **Instalação**: o manifest tem atalhos (time, tipos, favoritos, Pokémon do dia, quiz) e capturas
-  de tela.
+- **Instalação**: logo própria em todos os ícones (favicon, Android com versão maskable, iOS e
+  desktop) e telas de abertura do iPhone claras e escuras; o manifest tem atalhos (time, calculadora
+  e tabela de tipos, favoritos, Pokémon do dia, quiz) e capturas de tela.
 - **Acessibilidade** (WCAG 2.2 AA, verificado com axe nas telas principais nos dois temas): cards,
   estágios da evolução, membros do time e linhas de rota são links/botões nativos, alcançáveis pelo
   teclado (o card da Pokédex é um link de verdade: abre em nova aba com cmd/ctrl+clique); chips de
@@ -235,9 +239,6 @@ na tela inicial do iPhone e funcionar mesmo offline, consumindo dados da [PokéA
   o Safari pede mídia por faixas (`Range`) e o cache do service worker guardaria só a primeira
   resposta parcial, deixando o som mudo nas próximas visitas.
 
-### Roadmap
-
-
 ## Dados gerados
 
 `scripts/gen-pokemon-data.mjs` monta `src/data/generated/` a partir da PokéAPI: stats, altura, peso,
@@ -277,48 +278,42 @@ recebem tudo por props e se comunicam por emits.
 
 ```
 src/
-  plugins/vuetify.ts          # tema (cores, ícones, defaults do Material)
-  types/pokemon.ts            # tipos de domínio (PokemonSummary, PokemonType…)
-  data/games.ts               # jogos da série principal e as Pokédex regionais de cada um
-  data/typeChart.ts           # tabela de efetividade de tipos (estática, 6ª geração em diante)
-  data/exclusives.ts          # exclusivos de versão por jogo (estático, ids de espécie)
-  data/credits.ts             # autor, repositório e fontes de dados (tela "Sobre" e rodapé)
-  services/pokeapi/           # cliente HTTP, DTOs da PokéAPI e mapeamento para o domínio
-    pokemon.service.ts        #   índice, resumo e detalhe do Pokémon
-    pokedex.service.ts        #   entradas de uma Pokédex regional (número no jogo + espécie)
-    species.service.ts        #   espécie (descrição, gênero, grupos de ovo, formas)
-    evolution.service.ts      #   cadeia de evolução -> árvore com métodos descritos
-    encounter.service.ts      #   locais de encontro -> uma linha por área e por jogo
-  utils/
-    pokemon.ts                # formatação, URLs de artwork e de grito, cores dos tipos, stats
-    evolution.ts              # regras "como evoluir" em pt-BR (gatilhos + condições)
-    games.ts                  # busca de jogo/dex, agrupamento por geração, formas regionais
-    typeChart.ts              # multiplicadores, fraquezas do time e cobertura ofensiva
-    exclusives.ts             # versão exclusiva de uma espécie dentro de um jogo
-    encounters.ts             # nome da área a partir do slug, método e faixa de nível
-    storage.ts
-  stores/
-    pokedex.ts                # Pinia: índice e tipos (do build + novos da API) e Pokédex regionais (memória)
-    pokemonDetail.ts          # Pinia: detalhes, espécies, cadeias e locais (só em memória)
-  composables/
-    usePokemonList.ts         # busca + filtros (jogo, captura, tipo, versão) + lotes do scroll infinito
-    useTeam.ts                # time de até 6 na URL (?team=) e análise de tipos
-    usePokemonDetail.ts       # carrega detalhe -> espécie + locais -> cadeia, reage à rota e ao jogo (?game=)
-    useCry.ts                 # áudio único compartilhado, desbloqueado no gesto do usuário
-    useDebouncedRef.ts
+  App.vue                     # casca: menu, Ajustes, avisos, atalhos de teclado
+  main.ts                     # boot (idioma pré-carregado, índice e mapa de tipos em paralelo)
+  plugins/                    # vuetify.ts (tema, cores, defaults do Material) e i18n.ts
+  router/                     # rotas (views sob demanda, exceto a Home), título da aba, jogo salvo
+  types/                      # tipos de domínio (PokemonSummary, PokemonType…)
+  locales/                    # pt-BR.json (referência dos tipos), en.json, es.json
+  data/                       # escritos à mão: jogos e Pokédex (games.ts), tabela de tipos atual,
+                              # exclusivos, ordem das rotas, mapas das regiões (maps/), créditos
+  data/generated/             # gerados por scripts/ (índice, stats, golpes, learnsets, itens,
+                              # megas, locais e líderes); não editar à mão
+  services/
+    pokeapi/                  # cliente HTTP (SAFE_PATH), DTOs e mapeamento para o domínio
+                              # (pokemon, pokedex, species, evolution, encounter, move, item…)
+    cloud/                    # cliente Supabase, sincronização da coleção e keep-alive
+  stores/                     # Pinia: índice e Pokédex (pokedex), detalhe em memória
+                              # (pokemonDetail), coleção (caught, shiny, favorites, teams), daily,
+                              # recent, account, reference e vocabulary
+  composables/                # lógica reativa: lista e filtros (usePokemonList), detalhe, time,
+                              # grito, backup, compartilhar, offline, service worker, gestos…
+  utils/                      # funções puras e regras (tipos, evolução, jogos, busca, backup,
+                              # sync, daily, speed, stats, captura…); a maior parte dos testes
   components/
-    atoms/                    # TypeChip, TypeToggle, MultiplierBadge, PokemonArtwork, PokemonAvatar,
-                              # DexNumber, StatBar, InfoTile, CryButton, CatchToggle
-    molecules/                # PokemonCard, SearchField, GameFilterChip, TypeFilterChip, DexChips,
-                              # CaughtFilterChips, VersionFilterChip, TeamSlot, EmptyState, PokemonHero, AboutGrid,
-                              # AbilityList, StatsList, EvolutionStage, EvolutionMethod, VarietyChips, LocationRow
-    organisms/                # AppHeader, ListFilters, PokemonGrid, GamePickerSheet, TypePickerSheet, VersionPickerSheet, AboutSheet,
-                              # LanguageSheet, TeamBench, TeamPanel, TeamTray, TeamAnalysis, TeamDefenseTable, TeamCoverage,
-                              # EvolutionChain, EvolutionBranch (recursivo), LocationList
-    templates/                # DefaultLayout (home) e DetailLayout (voltar + ações + filtros)
-  views/
-    HomeView.vue              # página inicial (fica em KeepAlive para preservar o scroll)
-    PokemonDetailView.vue     # página de detalhes
+    atoms/                    # TypeChip, StatBar, PokemonArtwork, PokemonAvatar, CatchToggle…
+    molecules/                # PokemonCard, SearchField, FilterChipRow (linha de chips que rola),
+                              # OptionFilterChip, SortChip, GameFilterChip, RecentStrip…
+    organisms/                # AppHeader, AppMenu, ListFilters, PokemonGrid, sheets (jogo, tipo,
+                              # geração, Ajustes, backup, offline), time, rotas, mapa, cards do detalhe
+    templates/                # DefaultLayout (Home) e DetailLayout (voltar + ações + filtros)
+  views/                      # uma por rota: Home (em KeepAlive), detalhe, golpes, itens, tipos,
+                              # comparar, naturezas e IVs, velocidade, Pokémon do dia, quiz, login
+  dev/                        # só no `npm run dev` (mapa oficial por baixo do mapa do app)
+build/                        # plugins de build: CSP, purge do CSS do Vuetify, pré-carga do idioma,
+                              # um módulo por ícone do @mdi/js
+scripts/                      # geradores de dados e da logo/ícones (ver scripts/README.md) e notas
+                              # de release
+public/                       # logo.svg, ícones, telas de abertura (splash/) e capturas do manifest
 ```
 
 ### Fluxo de dados
@@ -365,7 +360,9 @@ O objetivo é funcionar offline sem inflar o armazenamento do usuário:
 | Service worker `pokeapi-sprites` | sprites por jogo, animados e de itens (1 a 30 KB) | 400 entradas, 30 dias |
 | Service worker `generated-learnsets` | learnsets por jogo (5 a 99 KB gz), fora do precache | 30 entradas, 90 dias |
 | Caches `pokeinfo-offline-*-v1` | só o que a pessoa baixa em "Usar offline" (fichas, imagens, gritos) | sem limite de entradas; apagar pela sheet |
-| `localStorage` | Pokémon do dia (`pokeinfo:daily:v1`) e recentes (`pokeinfo:recent:v1`) | poucos KB |
+| `localStorage` | favoritos, shinies, caçadas e times por jogo (`favorites`, `shiny`, `hunts`, `teams`) | poucos KB |
+| `localStorage` | Pokémon do dia (`pokeinfo:daily:v1`), quiz e recentes (`pokeinfo:recent:v1`) | poucos KB |
+| `localStorage` | preferências: jogo salvo, tema, idioma, som, aba e estilo do mapa, avançar sozinho no quiz… | bytes cada |
 | `localStorage` | só com conta: sessão do Supabase (`pokeinfo:auth:v1`) e a base da última sincronização (`pokeinfo:sync:v1`, mesmo tamanho da coleção) | poucos KB |
 
 Os cards não fazem requisição por Pokémon: os tipos vêm do mapa embutido no build, montado pelo
@@ -384,6 +381,7 @@ Requer Node.js 22.18+ ou 24.12+.
 ```sh
 npm install
 npm run dev        # servidor de desenvolvimento
+npm test           # vitest
 npm run build      # type-check + build de produção em dist/
 npm run preview    # serve o build localmente (necessário para testar o service worker)
 npm run lint       # oxlint + eslint
@@ -466,7 +464,7 @@ Actions.
 
 Feito por [sudjoao](https://github.com/sudjoao). Código-fonte em
 [github.com/sudjoao/pokeinfo-pwa](https://github.com/sudjoao/pokeinfo-pwa); os créditos também
-aparecem no app, no botão "Sobre" do cabeçalho e no rodapé da lista.
+aparecem no app, em menu → Ajustes → "Sobre" e no rodapé da lista.
 
 Dados e imagens fornecidos pela [PokéAPI](https://pokeapi.co/); exclusivos de versão, times dos
 líderes e locais de BDSP, Legends: Arceus, Scarlet/Violet e Legends: Z-A a partir da
