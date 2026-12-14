@@ -7,6 +7,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Licença MIT do código (`LICENSE`).
+
+### Segurança
+
+- vue-i18n atualizado para a 11.5.0, que corrige duas falhas altas (GHSA-786j-gfwp-vhm5 e
+  GHSA-9qc3-h48f-7h96) que travavam o `npm audit` do CI. O app não usava as funções afetadas
+  (HTML em traduções), mas a versão vulnerável ia no bundle. O terser do build também foi
+  atualizado.
+
 ## [2.0.0] - 2026-12-07
 
 ### Adicionado

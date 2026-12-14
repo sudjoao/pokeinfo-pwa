@@ -470,3 +470,9 @@ Dados e imagens fornecidos pela [PokéAPI](https://pokeapi.co/); exclusivos de v
 líderes e locais de BDSP, Legends: Arceus, Scarlet/Violet e Legends: Z-A a partir da
 [Bulbapedia](https://bulbapedia.bulbagarden.net/). Pokémon é marca registrada da
 Nintendo/Creatures Inc./GAME FREAK inc.; este projeto é um estudo sem fins comerciais.
+
+## Licença
+
+O código do PokeInfo está sob a licença [MIT](LICENSE). Ela cobre o código e a logo do app, não os
+dados nem as imagens de terceiros: nomes, artworks, sprites e gritos dos Pokémon pertencem aos donos
+da marca e são servidos pela PokéAPI, e os textos da Bulbapedia seguem a licença da wiki.
